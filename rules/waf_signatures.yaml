@@ -1,0 +1,296 @@
+{
+  "metadata": {
+    "name": "artex_ioc_kit",
+    "version": "1.3.0",
+    "created": "2026-12-24",
+    "purpose": "Vendor-neutral starter signatures. Default mode is LOG/ALERT; tune before blocking."
+  },
+  "rules": [
+    {
+      "id": "AOF-WAF-001",
+      "name": "Known ARTEX user-agent fingerprints",
+      "category": "framework_fingerprint",
+      "match_location": [
+        "request.header.user-agent"
+      ],
+      "regex": "(?i)(artex-enrich/|norma/|artex-auth-pentest|artex-agent|artex-judge-[^\\s]+|artex-pentest/|artex-verify/|mozilla/5\\.0\\s*\\(artex\\)|mozilla/5\\.0\\s+artex|artexverify/)",
+      "confidence": "high_to_medium",
+      "severity": "high",
+      "action": "LOG_ALERT; challenge or block only after local validation",
+      "source_ids": [
+        "SRC-001",
+        "SRC-003",
+        "SRC-004",
+        "SRC-006",
+        "SRC-009"
+      ],
+      "notes": "UA strings are easily changed. Use as a strong enrichment clue, not sole basis for attribution."
+    },
+    {
+      "id": "AOF-WAF-002",
+      "name": "ARTEX fork / related framework user-agent fingerprints",
+      "category": "framework_fingerprint",
+      "match_location": [
+        "request.header.user-agent"
+      ],
+      "regex": "(?i)(scopeweaver|spa-api-recon|hexstrike-(http-framework|browseragent)|cyberstrikeai-webshell)",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; challenge on correlated behavior",
+      "source_ids": [
+        "SRC-006",
+        "SRC-009"
+      ],
+      "notes": "Framework-specific indicators; may be legitimate authorized testing."
+    },
+    {
+      "id": "AOF-WAF-003",
+      "name": "Generic automation tool user-agent context",
+      "category": "tooling_context",
+      "match_location": [
+        "request.header.user-agent"
+      ],
+      "regex": "(?i)^(curl/|wget/|python-requests/|python-urllib/|go-http-client/)|headlesschrome|nmap|(?:^|[ /])(?:nuclei|httpx|katana|ffuf|sqlmap|gobuster|nikto)(?:[/\\s]|$)",
+      "confidence": "low",
+      "severity": "info",
+      "action": "TAG_ONLY; never block alone",
+      "source_ids": [
+        "SRC-001",
+        "SRC-006"
+      ],
+      "notes": "Includes scanner names already present in the IOC catalog. Names may be absent or spoofed; common in CI/CD, monitoring, integrations, and approved scanning."
+    },
+    {
+      "id": "AOF-WAF-004",
+      "name": "Known ARTEX placeholder probe path",
+      "category": "recon_probe",
+      "match_location": [
+        "request.path"
+      ],
+      "regex": "(?i)^/zzz-nonexistent-xyz123/?$",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; raise severity if followed by path fuzzing",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "notes": "Exact path is a reported placeholder probe; random nonexistent paths are generic behavior, not unique ARTEX."
+    },
+    {
+      "id": "AOF-WAF-005",
+      "name": "ARTEX marker in uploaded filename or URI",
+      "category": "artifact_marker",
+      "match_location": [
+        "request.path",
+        "request.multipart.filename",
+        "request.query"
+      ],
+      "regex": "(?i)artex-probe-[a-z0-9_-]*",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; correlate with upload and file creation",
+      "source_ids": [
+        "SRC-004",
+        "SRC-006"
+      ],
+      "notes": "Prefer file/EDR telemetry for server-side artifact creation."
+    },
+    {
+      "id": "AOF-WAF-006",
+      "name": "MySQL general-log webshell staging indicator",
+      "category": "database_to_webshell",
+      "match_location": [
+        "request.body",
+        "request.args",
+        "decoded.request.body"
+      ],
+      "regex": "(?i)(set\\s+global\\s+general_log_file|general_log_file\\s*=|set\\s+global\\s+general_log\\s*=\\s*1)",
+      "confidence": "high",
+      "severity": "critical",
+      "action": "BLOCK only when request reaches exposed SQL/admin feature and rule is validated; otherwise LOG_ALERT",
+      "source_ids": [
+        "SRC-007",
+        "SRC-006"
+      ],
+      "notes": "Observed ARTEX tradecraft via exposed SQL API; normal application text may contain the string."
+    },
+    {
+      "id": "AOF-WAF-007",
+      "name": "SQL injection / database enumeration coverage",
+      "category": "sql_injection",
+      "match_location": [
+        "request.args",
+        "request.body",
+        "request.path"
+      ],
+      "regex": "(?i)(union\\s+(all\\s+)?select|information_schema|load_file\\s*\\(|into\\s+outfile|sleep\\s*\\(|benchmark\\s*\\(|waitfor\\s+delay|@@version)",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Use OWASP CRS / native SQLi engine; this regex is supplemental only",
+      "source_ids": [
+        "SRC-001",
+        "SRC-007",
+        "SRC-012"
+      ],
+      "notes": "Generic SQLi indicators, not ARTEX-specific. Do not replace CRS or semantic validation."
+    },
+    {
+      "id": "AOF-WAF-008",
+      "name": "Server-side template injection indicators",
+      "category": "ssti",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(\\{\\{[^}]{1,80}\\}\\}|\\$\\{[^}]{1,80}\\}|<%[^%]{1,80}%>)",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Use native WAF / app validation; log and tune by content type and route",
+      "source_ids": [
+        "SRC-001",
+        "SRC-012"
+      ],
+      "notes": "Generic syntax markers can appear in template editors or legitimate code samples."
+    },
+    {
+      "id": "AOF-WAF-009",
+      "name": "XXE / XML entity declaration indicators",
+      "category": "xxe",
+      "match_location": [
+        "request.body"
+      ],
+      "regex": "(?i)(<!DOCTYPE|<!ENTITY|SYSTEM\\s+[\\\"\\']|PUBLIC\\s+[\\\"\\'])",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Block only on XML-capable endpoints after parser/content-type validation",
+      "source_ids": [
+        "SRC-001",
+        "SRC-006",
+        "SRC-012"
+      ],
+      "notes": "Generic XXE syntax markers; require XML body and route context."
+    },
+    {
+      "id": "AOF-WAF-010",
+      "name": "SSRF access to local/cloud metadata targets",
+      "category": "ssrf",
+      "match_location": [
+        "request.args",
+        "request.body",
+        "request.header"
+      ],
+      "regex": "(?i)(169\\.254\\.169\\.254|metadata\\.google\\.internal|127\\.0\\.0\\.1|localhost|\\[::1\\])",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Validate URL parsing, DNS resolution, redirects and egress allowlists; do not rely on regex alone",
+      "source_ids": [
+        "SRC-002",
+        "SRC-006"
+      ],
+      "notes": "Generic SSRF indicators; internal URLs may be legitimate for known integrations."
+    },
+    {
+      "id": "AOF-WAF-011",
+      "name": "Path traversal indicators",
+      "category": "path_traversal",
+      "match_location": [
+        "request.path",
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(\\.\\./|%2e%2e%2f|%252e%252e%252f|%2e%2e%5c|%252e%252e%255c)",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Use canonicalized path inspection and native LFI/RFI protections",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Normalize repeated/overlong encoding and path separators before matching."
+    },
+    {
+      "id": "AOF-WAF-012",
+      "name": "Sensitive configuration and repository file discovery",
+      "category": "sensitive_file_discovery",
+      "match_location": [
+        "request.path"
+      ],
+      "regex": "(?i)(^|/)(\\.env|\\.git/|wp-config\\.php|web\\.config|appsettings\\.json|id_rsa|id_ed25519|credentials)(/|$|\\?)",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "BLOCK access to these resources unless explicitly required",
+      "source_ids": [
+        "SRC-001",
+        "SRC-006"
+      ],
+      "notes": "Do not expose these files publicly; adapt to actual application paths."
+    },
+    {
+      "id": "AOF-WAF-013",
+      "name": "Out-of-band testing service reference in a request",
+      "category": "oast_reference",
+      "match_location": [
+        "request.args",
+        "request.body",
+        "request.header"
+      ],
+      "regex": "(?i)(interactsh|burpcollaborator|dnslog\\.cn|webhook\\.site)",
+      "confidence": "low_to_medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; correlate with outbound DNS/HTTP callback from the application",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "notes": "Also used by authorized pentesters and security validation systems."
+    },
+    {
+      "id": "AOF-WAF-014",
+      "name": "HexStrike scanner marker",
+      "category": "framework_marker",
+      "match_location": [
+        "request.args",
+        "request.body",
+        "request.path"
+      ],
+      "regex": "(?i)hexstrikexsstest123",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; validate context and source",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "notes": "Reported HexStrike marker; may also appear in controlled testing."
+    },
+    {
+      "id": "AOF-WAF-015",
+      "name": "Unsigned JWT alg:none probe",
+      "category": "auth_testing",
+      "match_location": [
+        "decoded.jwt.header.alg"
+      ],
+      "regex": "(?i)^none$",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Reject unsigned JWT at application/API gateway; verify algorithm allowlist",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "notes": "Requires JWT parsing/decoding; raw token regex is not reliable."
+    },
+    {
+      "id": "AOF-WAF-016",
+      "name": "AI page-reader User-Agent context",
+      "category": "tooling_context",
+      "match_location": [
+        "request.header.user-agent"
+      ],
+      "regex": "(?i)(claude-user.*claude-code/|qwencode/|kimicli/)",
+      "confidence": "low",
+      "severity": "info",
+      "action": "TAG_ONLY; correlate with scan bursts or exploit-family matches; never block alone",
+      "source_ids": [
+        "SRC-011"
+      ],
+      "notes": "Community behavior content identifies page-reader UAs as supporting context when the same source also generates attack traffic."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+﻿test_id,location,sample_value,rule_id,expected,notes
+TV-001,user-agent,artex-enrich/1.0,AOF-WAF-001,positive,ARTEX UA prefix
+TV-002,user-agent,norma/0.4,AOF-WAF-001,positive,ARTEX web-fetch UA
+TV-003,user-agent,Mozilla/5.0 (Artex),AOF-WAF-001,positive,ET ARTEX UA
+TV-004,user-agent,scopeweaver,AOF-WAF-002,positive,ARTEX fork UA
+TV-005,user-agent,HexStrike-HTTP-Framework/1.0,AOF-WAF-002,positive,HexStrike UA
+TV-006,user-agent,CyberStrikeAI-WebShell/1.0,AOF-WAF-002,positive,CyberStrikeAI webshell UA context
+TV-007,uri,/zzz-nonexistent-xyz123,AOF-WAF-004,positive,Known placeholder path
+TV-008,uri,/robots.txt,AOF-WAF-004,negative,Normal resource
+TV-009,body,SET GLOBAL general_log_file,AOF-WAF-006,positive,MySQL log-file marker only
+TV-010,body,information_schema,AOF-WAF-007,positive,SQL enumeration marker
+TV-011,body,{{ benign_test_marker }},AOF-WAF-008,positive,SSTI syntax marker; validate route context
+TV-012,body,<!DOCTYPE sample>,AOF-WAF-009,positive,XXE-related XML declaration marker
+TV-013,body,http://169.254.169.254/,AOF-WAF-010,positive,Cloud metadata URL marker
+TV-014,uri,/download?file=..%2f..%2fexample.txt,AOF-WAF-011,positive,Path traversal marker
+TV-015,uri,/.env,AOF-WAF-012,positive,Sensitive file discovery
+TV-016,body,https://example.interactsh.com/,AOF-WAF-013,positive,OAST reference; outbound callback needed for confirmation
+TV-017,body,hexstrikeXSSTest123,AOF-WAF-014,positive,HexStrike marker
+TV-018,user-agent,Mozilla/5.0 Chrome/120.0 Safari/537.36,AOF-WAF-001,negative,Ordinary browser UA
+TV-019,user-agent,curl/8.5.0,AOF-WAF-003,context_only,"Generic tool, do not block alone"
+TV-020,decoded.jwt.header.alg,none,AOF-WAF-015,positive,Requires decoded JWT validation

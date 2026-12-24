@@ -1,0 +1,13 @@
+﻿sid,description,traffic_field,published_confidence,source_ids,adaptation_note
+2072912,ET INFO Observed AI Pentesting Tool Domain in DNS Lookup (artex.lol),DNS,High,SRC-009;SRC-010,IDS/NDR reference; not WAF-native
+2072913,ET INFO Observed AI Pentesting Tool Domain in TLS SNI (artex.lol),TLS SNI,High,SRC-009;SRC-010,IDS/NDR reference; not WAF-native
+2072944,ET MALWARE Observed ARTEX HTTP Response Header M1,HTTP response header,High,SRC-009;SRC-010,Response-side fingerprint; not necessarily inbound request
+2072945,ET MALWARE Observed ARTEX HTTP Response Header M2,HTTP response header,High,SRC-009;SRC-010,Response-side fingerprint; not necessarily inbound request
+2072946,ET MALWARE Observed ARTEX HTTP Response Header M3,HTTP response header,High,SRC-009;SRC-010,Response-side fingerprint; not necessarily inbound request
+2072947,ET MALWARE Observed ARTEX HTTP Response Header M4,HTTP response header,High,SRC-009;SRC-010,Response-side fingerprint; not necessarily inbound request
+2072948,ET MALWARE Observed ARTEX HTTP Response Header M5,HTTP response header,High,SRC-009;SRC-010,Response-side fingerprint; not necessarily inbound request
+2072928,ET HUNTING ARTEX User-Agent Mozilla/5.0 (Artex),HTTP request UA,High,SRC-009;SRC-010,Hunting indicator; can be spoofed
+2072929,ET HUNTING User-Agent containing substring ARTEX,HTTP request UA,High,SRC-009;SRC-010,Hunting indicator; can be spoofed
+2072930,ET HUNTING ARTEX User-Agent ArtexVerify/*,HTTP request UA,High,SRC-009;SRC-010,Hunting indicator; can be spoofed
+2072926,ET HUNTING ARTEX Fork User-Agent scopeweaver,HTTP request UA,Medium,SRC-009;SRC-010,Fork indicator; can be spoofed
+2072927,ET HUNTING ARTEX Fork User-Agent spa-api-recon,HTTP request UA,Medium,SRC-009;SRC-010,Fork indicator; can be spoofed

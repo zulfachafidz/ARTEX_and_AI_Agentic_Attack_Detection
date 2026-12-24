@@ -1,0 +1,302 @@
+{
+  "metadata": {
+    "name": "artex_ioc_kit_behavioral_rules",
+    "version": "1.3.0",
+    "created": "2026-12-24",
+    "note": "Thresholds are starting points from public reporting and must be baselined per app/tenant."
+  },
+  "rules": [
+    {
+      "id": "AOF-BEH-001",
+      "name": "Microsoft machine-speed path enumeration",
+      "window_seconds": 60,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "distinct_paths_gte": 100,
+        "client_4xx_gte": 50
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-001"
+      ],
+      "action": "Rate-limit/challenge; create SIEM alert",
+      "false_positive_controls": [
+        "Known vulnerability scanners",
+        "Synthetic monitoring",
+        "CDN/reverse-proxy source IP parsing",
+        "High-cardinality single-page app assets"
+      ]
+    },
+    {
+      "id": "AOF-BEH-002",
+      "name": "High-ratio path guessing",
+      "window_seconds": 60,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "distinct_paths_gte": 50,
+        "ratio_status_401_403_404_gte": 0.8,
+        "requests_minimum": 50
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-006",
+        "SRC-011"
+      ],
+      "action": "Challenge or temporary rate-limit; preserve request sample",
+      "false_positive_controls": [
+        "Search crawlers",
+        "Broken client integrations",
+        "Authorized scans"
+      ]
+    },
+    {
+      "id": "AOF-BEH-003",
+      "name": "Multiple HTTP client families from one source",
+      "window_seconds": 60,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "distinct_user_agent_families_gte": 3,
+        "requests_gte": 20
+      },
+      "severity": "medium",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "action": "Alert; increase severity when combined with 4xx burst or exploit signatures",
+      "false_positive_controls": [
+        "Corporate NAT egress",
+        "API gateways",
+        "Service meshes",
+        "Load testing agents"
+      ]
+    },
+    {
+      "id": "AOF-BEH-004",
+      "name": "Placeholder path followed by rapid enumeration",
+      "window_seconds": 120,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "placeholder_404_or_410_seen": true,
+        "then_distinct_paths_gte": 20
+      },
+      "severity": "medium",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "action": "Alert and rate-limit if repeated; do not block a single random 404",
+      "false_positive_controls": [
+        "Broken links",
+        "Health checks with random nonce paths"
+      ]
+    },
+    {
+      "id": "AOF-BEH-005",
+      "name": "Rapid retry and mutation of failed technique",
+      "window_seconds": 120,
+      "group_by": [
+        "trusted_client_ip",
+        "host",
+        "session_or_identity"
+      ],
+      "conditions": {
+        "same_vulnerability_family_payload_variants_gte": 5,
+        "failed_responses_gte": 3
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-001",
+        "SRC-004"
+      ],
+      "action": "Correlate normalized payload family and response codes; challenge or block by route policy",
+      "false_positive_controls": [
+        "Authorized fuzzing",
+        "Form validation clients",
+        "Mobile app retry loops"
+      ]
+    },
+    {
+      "id": "AOF-BEH-006",
+      "name": "One source touches multiple exploit families",
+      "window_seconds": 60,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "distinct_attack_families_gte": 3,
+        "attack_families": [
+          "sqli",
+          "ssrf",
+          "path_traversal",
+          "xxe",
+          "ssti",
+          "xss",
+          "command_injection",
+          "unsigned_jwt"
+        ]
+      },
+      "severity": "critical",
+      "source_ids": [
+        "SRC-006",
+        "SRC-011"
+      ],
+      "action": "High-confidence incident candidate; block/challenge per incident response policy",
+      "false_positive_controls": [
+        "Approved red-team/pentest source ranges"
+      ]
+    },
+    {
+      "id": "AOF-BEH-007",
+      "name": "Upload success followed by immediate executable retrieval",
+      "window_seconds": 300,
+      "group_by": [
+        "trusted_client_ip",
+        "host",
+        "session_or_identity"
+      ],
+      "conditions": {
+        "upload_success_status": [
+          200,
+          201,
+          204
+        ],
+        "uploaded_executable_extension": [
+          "php",
+          "phtml",
+          "phar",
+          "jsp",
+          "jspx",
+          "asp",
+          "aspx",
+          "ashx",
+          "asmx"
+        ],
+        "followup_get_same_path_status_2xx": true
+      },
+      "severity": "critical",
+      "source_ids": [
+        "SRC-001",
+        "SRC-002",
+        "SRC-006"
+      ],
+      "action": "Block retrieval, quarantine artifact, trigger EDR/FIM investigation",
+      "false_positive_controls": [
+        "Legitimate CMS/plugin deployment pipeline; approved release automation"
+      ]
+    },
+    {
+      "id": "AOF-BEH-008",
+      "name": "Repeated page fetch / parallel duplicate crawl",
+      "window_seconds": 10,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "same_path_concurrent_fetches_gte": 2,
+        "distinct_paths_gte": 10
+      },
+      "severity": "low",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "action": "Enrichment only; combine with other scanner behavior",
+      "false_positive_controls": [
+        "Browser prefetch",
+        "CDN retries",
+        "crawler/indexer"
+      ]
+    },
+    {
+      "id": "AOF-BEH-009",
+      "name": "One target probed through many source IPs",
+      "window_seconds": 2400,
+      "group_by": [
+        "host",
+        "normalized_path_family"
+      ],
+      "conditions": {
+        "distinct_source_ips_gte": 20,
+        "same_probe_or_attack_family": true
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-006",
+        "SRC-011"
+      ],
+      "action": "Aggregate by target, ASN, JA4/TLS fingerprint and request similarity; per-IP rate limits may miss this",
+      "false_positive_controls": [
+        "Global cloud services",
+        "Search engines",
+        "Large shared NAT/CDN"
+      ]
+    },
+    {
+      "id": "AOF-BEH-010",
+      "name": "ARTEX or scanner fingerprint plus behavior composite",
+      "window_seconds": 60,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "known_framework_ua_or_marker": true,
+        "and_any": [
+          "distinct_paths_gte_20",
+          "client_4xx_gte_10",
+          "exploit_family_count_gte_1"
+        ]
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-001",
+        "SRC-006",
+        "SRC-009"
+      ],
+      "action": "Escalate to high; challenge or block after tuning",
+      "false_positive_controls": [
+        "Authorized pentest / scanner allowlist with expiry"
+      ]
+    },
+    {
+      "id": "AOF-BEH-011",
+      "name": "Framework-agnostic staged reconnaissance and exploitation",
+      "window_seconds": 300,
+      "group_by": [
+        "trusted_client_ip",
+        "host"
+      ],
+      "conditions": {
+        "recon_distinct_paths_gte": 20,
+        "distinct_attack_families_gte": 2,
+        "attack_attempts_after_recon_gte": 5,
+        "failed_responses_gte": 2
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-001",
+        "SRC-004",
+        "SRC-006",
+        "SRC-008"
+      ],
+      "action": "Alert as automated/agentic-like behavior; challenge or temporarily rate-limit after local baseline review. Correlate route sequence, payload variants, session/identity, and response codes; do not claim AI attribution from this rule alone.",
+      "false_positive_controls": [
+        "Authorized penetration tests and vulnerability scanners",
+        "Synthetic monitoring or API clients that discover routes before exercising them",
+        "Trusted client IP derived only from configured proxy headers"
+      ]
+    }
+  ]
+}

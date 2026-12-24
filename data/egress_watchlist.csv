@@ -1,0 +1,11 @@
+﻿indicator,type,context,recommended_action,source_id,caveat
+api.deepseek.com,LLM API,Potential model API destination from a compromised server or agent host,Monitor only; baseline business-approved usage,SRC-006,Not malicious by itself.
+openrouter.ai,LLM API gateway,Potential model API destination,Monitor only; baseline business-approved usage,SRC-006,Not malicious by itself.
+api.anthropic.com,LLM API,Potential model API destination,Monitor only; baseline business-approved usage,SRC-006,Not malicious by itself.
+api.x.ai,LLM API,Potential model API destination,Monitor only; baseline business-approved usage,SRC-006,Not malicious by itself.
+open.bigmodel.cn,LLM API,Potential model API destination,Monitor only; baseline business-approved usage,SRC-006,Not malicious by itself.
+webhook.site,Webhook / callback service,Possible command-output or data callback endpoint,Alert when contacted by a web/application/database server after inbound attack signal,SRC-006,Also used legitimately for debugging and authorized testing.
+update.pentagi.com,PentAGI updater,PentAGI update check reported every 3 hours,Allow only when PentAGI is approved; do not block blindly,SRC-006,Legitimate vendor host per advisory; correlate with host identity.
+interactsh domains,OAST / testing callback,Out-of-band validation for blind injection / SSRF / XXE,Monitor server-originated DNS/HTTP callbacks,SRC-006,Often used by authorized pentesters.
+Burp Collaborator domains,OAST / testing callback,Out-of-band validation,Monitor server-originated DNS/HTTP callbacks,SRC-006,Often used by authorized pentesters.
+dnslog.cn,OAST / testing callback,Out-of-band validation,Monitor server-originated DNS/HTTP callbacks,SRC-006,Often used by authorized pentesters.

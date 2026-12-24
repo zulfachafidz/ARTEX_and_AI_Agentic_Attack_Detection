@@ -1,0 +1,86 @@
+[
+  {
+    "framework": "ARTEX",
+    "status": "confirmed use in intrusions",
+    "waf_relevance": "High",
+    "known_web_fingerprints": "artex-enrich/, norma/, artex-auth-pentest, Mozilla/5.0 (Artex), ArtexVerify/, scopeweaver, spa-api-recon; placeholder path /zzz-nonexistent-xyz123",
+    "non_waf": "Webshell/file writes, MySQL general_log_file abuse, identity/cloud enumeration",
+    "source_ids": [
+      "SRC-001",
+      "SRC-003",
+      "SRC-004",
+      "SRC-006",
+      "SRC-007",
+      "SRC-009"
+    ]
+  },
+  {
+    "framework": "CAIRN",
+    "status": "observed in real incidents",
+    "waf_relevance": "Medium",
+    "known_web_fingerprints": "No strong stable inbound WAF UA established in this kit; console 8000/tcp, worker/container artefacts are host/network telemetry",
+    "non_waf": "Worker containers, API/console exposure, internal discovery, web exploitation",
+    "source_ids": [
+      "SRC-005",
+      "SRC-006",
+      "SRC-008"
+    ]
+  },
+  {
+    "framework": "PentAGI",
+    "status": "observed in real incidents",
+    "waf_relevance": "Medium",
+    "known_web_fingerprints": "Every page fetched twice in parallel is a reported behavioral clue; not a stable UA signature",
+    "non_waf": "Console certificate/fingerprint; callback ports 28000-29999; repeated page fetch patterns",
+    "source_ids": [
+      "SRC-005",
+      "SRC-006",
+      "SRC-008"
+    ]
+  },
+  {
+    "framework": "CyberStrikeAI",
+    "status": "observed in real incidents",
+    "waf_relevance": "Medium",
+    "known_web_fingerprints": "CyberStrikeAI-WebShell/1.0; CyberStrikeAI console/defaults; X-Implant-Token is contextual",
+    "non_waf": "Console 8080, permissive CORS, certificate CN, webshell and implant indicators",
+    "source_ids": [
+      "SRC-005",
+      "SRC-006",
+      "SRC-008"
+    ]
+  },
+  {
+    "framework": "HexStrike AI",
+    "status": "experimentation / reported exploit claims; validate attribution",
+    "waf_relevance": "Medium",
+    "known_web_fingerprints": "HexStrike-HTTP-Framework/1.0; HexStrike-BrowserAgent/1.0; <hexstrikeXSSTest123>",
+    "non_waf": "Console 8888, /health banner, Execute endpoint and server process artifacts",
+    "source_ids": [
+      "SRC-005",
+      "SRC-006",
+      "SRC-008"
+    ]
+  },
+  {
+    "framework": "ScopeWeaver",
+    "status": "ARTEX fork / derivative",
+    "waf_relevance": "Medium",
+    "known_web_fingerprints": "scopeweaver User-Agent",
+    "non_waf": "ARTEX-like behavior; treat as tool fingerprint only",
+    "source_ids": [
+      "SRC-001",
+      "SRC-009"
+    ]
+  },
+  {
+    "framework": "RedAmon / Hermes Agent / Strix / Agent Zero / Xalgorix / Pentest Swarm AI",
+    "status": "tracked in community detection content; intrusion evidence varies by framework",
+    "waf_relevance": "Low to Medium",
+    "known_web_fingerprints": "Do not assume stable fingerprints; rely on upstream maintained detections and behavior correlation",
+    "non_waf": "Tool-family/process and LLM API activity; host/SIEM telemetry",
+    "source_ids": [
+      "SRC-011"
+    ]
+  }
+]
