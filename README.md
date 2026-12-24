@@ -3,9 +3,22 @@
 Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive frameworks, and automated or agentic web scanning.
 
 **Version:** 1.7.0 · **Curated:** 2026-12-24
-**Status: NOT PRODUCTION-READY — LAB/STAGING ONLY.** Do not import or enforce these rules in production applications, WAFs, or firewalls. The vendor worksheets have not been validated on live appliances or against your application traffic. No production deployment is authorized or implied by the action labels below.
+**Readiness:** Detection content and validation tooling are ready for review and controlled lab/staging use. Vendor policies are manual adaptation worksheets, not plug-in imports.
 
-**Network IOC policy:** IP addresses and domains in this kit are enrichment and hunting data only. Never add them to a permanent blocklist. If incident response requires a network control, it must be individually verified against current telemetry, explicitly approved, narrowly scoped, time-limited with an expiry, and reviewed for removal. Historical or stale indicators must not be blocked based on this catalog alone.
+**Deployment scope:** This package is for lab/staging evaluation; do not install it in production applications, WAFs, or firewalls. Appliance syntax and false-positive behavior depend on the exact product build and application routes.
+
+**Network IOC policy:** IPs and domains are for enrichment and hunting only. Never put them in a permanent blocklist.
+
+## What is ready to use
+
+| Ready now | What it gives you |
+|---|---|
+| Detection catalog | 30 vendor-neutral request signatures and 16 behavioral correlation rules for ARTEX fingerprints, exploit families, and automated scanning patterns. |
+| Test material | 98 non-destructive payload-family fixtures and 126 positive, negative, and context test vectors for isolated validation. |
+| Vendor starting points | F5 Advanced WAF, FortiWeb, and Palo Alto PAN-OS worksheets with mapped IDs, candidate actions, and platform notes. |
+| Integrity checks | `python tools/validate_package.py` checks checksums, data consistency, rule references, and IOC handling; GitHub Actions runs it on pushes and pull requests. |
+
+Use the content to build a repeatable lab evaluation and tune detections against your application. The validator checks package integrity; the appliance still needs its own syntax, behavior, and false-positive validation.
 
 ## What this kit detects
 
@@ -32,7 +45,7 @@ The kit combines public indicators, request patterns, and behavioral signals. In
 | `rules/waf_signatures.yaml` | Vendor-neutral request signatures and recommended actions. |
 | `rules/behavioral_rules.yaml` | Behavioral heuristics for path diversity, retries, attack-family bursts, upload/fetch sequences, and multi-source probing. |
 | `rules/modsecurity_logonly.conf` | ModSecurity contextual rules in `pass,log` mode. |
-| `rules/modsecurity_enforce.conf` | Separate direct-deny examples for high-confidence MySQL log poisoning, structural SQLi, external XML entities, traversal, and sensitive-file requests. |
+| `rules/modsecurity_enforce.conf` | Lab-only direct-deny examples for high-confidence MySQL log poisoning, structural SQLi, external XML entities, traversal, and sensitive-file requests. |
 | `rules/vendor/` | F5, FortiWeb, and PAN-OS configuration worksheets and platform notes. |
 | `tests/waf_test_vectors.csv` | Synthetic matching fixtures; payload-like strings are for isolated WAF validation only and must not be sent to production targets. |
 | `docs/telemetry_coverage.csv` | Maps detections to WAF, SIEM, EDR/FIM, database, DNS, and egress telemetry. |
@@ -58,19 +71,19 @@ The versions below are syntax baselines recorded in the vendor worksheets. Confi
 | FortiWeb | 7.4.x; baseline 7.4.10 | `rules/vendor/fortiweb_custom_signatures.csv` | GUI configuration worksheet for custom signatures and groups. |
 | Palo Alto Networks NGFW | PAN-OS 11.1.x; baseline 11.1.3+ | `rules/vendor/paloalto_pan_os_signatures.csv` | Custom vulnerability threat-signature worksheet. PAN-OS is represented as NGFW threat inspection, not as a reverse-proxy WAF. |
 
-Some high-confidence patterns are marked as block/drop candidates for isolated lab validation: MySQL log-file poisoning (`AOF-WAF-006`), canonicalized traversal (`AOF-WAF-011`), sensitive deployment/repository file requests (`AOF-WAF-012`), structural SQLi (`AOF-WAF-022`), external XML entities (`AOF-WAF-023`), and cloud metadata SSRF on URL-fetch routes (`AOF-WAF-024`). These labels are examples for testing only; they are not production deployment instructions. Framework/header labels, keyword-mutation markers, and source-map probes remain alert/context signals. Private-key response detection (`AOF-WAF-020`) needs separate response-inspection validation. The vendor CSV files are manual configuration worksheets, not universal import files or production-ready policies; see `rules/vendor/README.md`.
+Six high-confidence patterns have scoped block/drop candidates for isolated lab validation: MySQL log-file poisoning (`AOF-WAF-006`), canonicalized traversal (`AOF-WAF-011`), sensitive deployment/repository file requests (`AOF-WAF-012`), structural SQLi (`AOF-WAF-022`), external XML entities (`AOF-WAF-023`), and cloud metadata SSRF on URL-fetch routes (`AOF-WAF-024`). Framework/header labels, keyword-mutation markers, and source-map probes remain alert/context signals. Private-key response detection (`AOF-WAF-020`) needs separate response-inspection validation. Vendor CSVs are manual worksheets; see `rules/vendor/README.md` for platform details.
 
-## Lab validation workflow (not production deployment)
+## Controlled lab/staging workflow
 
 1. Review the indicator and its `source_id` in `data/ioc_master.csv` before adding a rule.
-2. In an isolated lab/staging environment only, test the candidate block/drop mappings for `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, and route-scoped `AOF-WAF-024` where their documented conditions hold. Keep User-Agent, `isCliRequest`, SQL keyword-mutation, and source-map indicators in alert/context mode. Do not roll these rules into production from this repository.
+2. In an isolated lab/staging environment, test candidate block/drop mappings for `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, and route-scoped `AOF-WAF-024` where their documented conditions hold. Keep User-Agent, `isCliRequest`, SQL keyword-mutation, and source-map indicators in alert/context mode. Production deployment is outside this package's scope.
 3. Confirm the WAF inspects the required URI, query, headers, request body, and multipart fields. Set body-inspection limits to fit the application.
 4. Normalize and decode requests consistently. Review encoded paths, duplicate parameters, JSON/XML bodies, and multipart uploads in a test environment.
 5. Send WAF, CDN, and reverse-proxy events to the SIEM. Trust client IP only when it comes through the configured proxy chain.
 6. In lab/staging, validate response secret detection only on appliances/routes with response inspection; use a synthetic canary and prevent secret logging. Tune contextual detections before any separately approved rollout process.
 7. Use external network indicators for enrichment/hunting. Never create permanent network blocks from this data. Any exceptional incident-response block needs current verification, explicit approval, a narrow scope, an expiry, and a removal review.
 
-`tests/waf_test_vectors.csv` can support regression checks. This package is not production-ready; appliance-specific signatures require vendor/version validation and application-specific false-positive review before anyone considers a separate production change process.
+`tests/waf_test_vectors.csv` supports repeatable regression checks in an isolated environment. Appliance-specific syntax, runtime behavior, and application false positives still need validation on the exact product build and routes.
 
 ## Package hardening in v1.7.0
 
@@ -84,7 +97,7 @@ Some high-confidence patterns are marked as block/drop candidates for isolated l
 - Added One API `isCliRequest` route-scoped alerting, the reported `selhavingect` SQL keyword-splitting marker, source-map/debug discovery, and response private-key marker coverage.
 - Added multi-source same-payload correlation, LLM gateway discovery sequencing, and credential spray followed by sensitive access.
 - Expanded the payload catalog to 98 fixtures; added XSS, command injection, NoSQL, LDAP, CRLF, GraphQL, method, and parameter-differential coverage. Payload-like strings remain lab-only canaries.
-- Block/drop labels identify lab candidates for the six high-confidence request families above; they do not authorize production use. A WAF cannot establish AI attribution from these signals.
+- The six block/drop labels identify scoped lab candidates. A WAF cannot establish AI attribution from these signals.
 
 ## Behavioral detection for agentic-like scanning
 

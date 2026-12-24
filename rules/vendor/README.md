@@ -1,6 +1,6 @@
 # Vendor rule manifests
 
-> **NOT PRODUCTION-READY — LAB/STAGING ONLY.** Jangan import atau enforce worksheet ini pada aplikasi, WAF, atau firewall produksi. Sintaks dan perilaku belum diuji pada appliance live maupun traffic aplikasi Anda. Label action di CSV hanya kandidat untuk validasi lab, bukan instruksi deployment.
+> **Cakupan:** worksheet ini membantu evaluasi manual di lab/staging. Label action adalah kandidat uji; sesuaikan field dan sintaks dengan build appliance yang tepat. Jangan pasang di aplikasi, WAF, atau firewall produksi.
 >
 > **Network IOCs are enrichment/hunting only.** Jangan jadikan IP/domain dari paket ini permanent block. Pengecualian incident response harus diverifikasi dengan telemetry terkini, disetujui secara eksplisit, dibatasi scope-nya, diberi expiry, dan ditinjau untuk dihapus.
 
