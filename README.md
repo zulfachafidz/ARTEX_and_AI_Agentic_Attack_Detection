@@ -3,6 +3,7 @@
 Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive frameworks, and automated or agentic web scanning.
 
 **Version:** 1.7.0 
+
 **Curated:** 2026-12-24
 
 **Readiness:** Detection content and validation tooling are ready for review and controlled lab/staging use. Vendor policies are manual adaptation worksheets, not plug-in imports.
