@@ -4,7 +4,9 @@ Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive
 
 **Version:** 1.6.0  
 **Curated:** 2026-12-24  
-**Status:** Detection starter pack. Vendor manifests are configuration worksheets and need review on the target appliance.
+**Status: NOT PRODUCTION-READY — LAB/STAGING ONLY.** Do not import or enforce these rules in production applications, WAFs, or firewalls. The vendor worksheets have not been validated on live appliances or against your application traffic. No production deployment is authorized or implied by the action labels below.
+
+**Network IOC policy:** IP addresses and domains in this kit are enrichment and hunting data only. Never add them to a permanent blocklist. If incident response requires a network control, it must be individually verified against current telemetry, explicitly approved, narrowly scoped, time-limited with an expiry, and reviewed for removal. Historical or stale indicators must not be blocked based on this catalog alone.
 
 ## What this kit detects
 
@@ -51,19 +53,19 @@ The versions below are syntax baselines recorded in the vendor worksheets. Confi
 | FortiWeb | 7.4.x; baseline 7.4.10 | `rules/vendor/fortiweb_custom_signatures.csv` | GUI configuration worksheet for custom signatures and groups. |
 | Palo Alto Networks NGFW | PAN-OS 11.1.x; baseline 11.1.3+ | `rules/vendor/paloalto_pan_os_signatures.csv` | Custom vulnerability threat-signature worksheet. PAN-OS is represented as NGFW threat inspection, not as a reverse-proxy WAF. |
 
-High-confidence patterns are mapped to direct enforcement: MySQL log-file poisoning (`AOF-WAF-006`), canonicalized traversal (`AOF-WAF-011`), sensitive deployment/repository file requests (`AOF-WAF-012`), structural SQLi (`AOF-WAF-022`), external XML entities (`AOF-WAF-023`), and cloud metadata SSRF on URL-fetch routes (`AOF-WAF-024`). Framework/header labels, keyword-mutation markers, and source-map probes remain alert/context signals. Private-key response detection (`AOF-WAF-020`) is enforced only where response inspection is supported. The vendor CSV files are configuration worksheets, not universal import files; see `rules/vendor/README.md` for appliance-specific limits.
+Some high-confidence patterns are marked as block/drop candidates for isolated lab validation: MySQL log-file poisoning (`AOF-WAF-006`), canonicalized traversal (`AOF-WAF-011`), sensitive deployment/repository file requests (`AOF-WAF-012`), structural SQLi (`AOF-WAF-022`), external XML entities (`AOF-WAF-023`), and cloud metadata SSRF on URL-fetch routes (`AOF-WAF-024`). These labels are examples for testing only; they are not production deployment instructions. Framework/header labels, keyword-mutation markers, and source-map probes remain alert/context signals. Private-key response detection (`AOF-WAF-020`) needs separate response-inspection validation. The vendor CSV files are manual configuration worksheets, not universal import files or production-ready policies; see `rules/vendor/README.md`.
 
-## Suggested rollout
+## Lab validation workflow (not production deployment)
 
 1. Review the indicator and its `source_id` in `data/ioc_master.csv` before adding a rule.
-2. Apply the explicit block/drop mappings for `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, and route-scoped `AOF-WAF-024` only where their documented conditions hold. Keep User-Agent, `isCliRequest`, SQL keyword-mutation, and source-map indicators in alert/context mode.
+2. In an isolated lab/staging environment only, test the candidate block/drop mappings for `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, and route-scoped `AOF-WAF-024` where their documented conditions hold. Keep User-Agent, `isCliRequest`, SQL keyword-mutation, and source-map indicators in alert/context mode. Do not roll these rules into production from this repository.
 3. Confirm the WAF inspects the required URI, query, headers, request body, and multipart fields. Set body-inspection limits to fit the application.
 4. Normalize and decode requests consistently. Review encoded paths, duplicate parameters, JSON/XML bodies, and multipart uploads in a test environment.
 5. Send WAF, CDN, and reverse-proxy events to the SIEM. Trust client IP only when it comes through the configured proxy chain.
-6. Keep response secret detection enabled only on appliances/routes with response inspection; use a synthetic canary and prevent secret logging. Tune contextual detections before enforcement.
-7. Refresh external indicators and record `first_seen`, `last_seen`, source, confidence, expiry, and change rationale.
+6. In lab/staging, validate response secret detection only on appliances/routes with response inspection; use a synthetic canary and prevent secret logging. Tune contextual detections before any separately approved rollout process.
+7. Use external network indicators for enrichment/hunting. Never create permanent network blocks from this data. Any exceptional incident-response block needs current verification, explicit approval, a narrow scope, an expiry, and a removal review.
 
-`tests/waf_test_vectors.csv` can support regression checks, but the appliance-specific signatures must also be validated on the actual product and version before production enforcement.
+`tests/waf_test_vectors.csv` can support regression checks. This package is not production-ready; appliance-specific signatures require vendor/version validation and application-specific false-positive review before anyone considers a separate production change process.
 
 ## Detection expansion in v1.6.0
 
@@ -71,7 +73,7 @@ High-confidence patterns are mapped to direct enforcement: MySQL log-file poison
 - Added One API `isCliRequest` route-scoped alerting, the reported `selhavingect` SQL keyword-splitting marker, source-map/debug discovery, and response private-key marker coverage.
 - Added multi-source same-payload correlation, LLM gateway discovery sequencing, and credential spray followed by sensitive access.
 - Expanded the payload catalog to 98 fixtures; added XSS, command injection, NoSQL, LDAP, CRLF, GraphQL, method, and parameter-differential coverage. Payload-like strings remain lab-only canaries.
-- Direct block/drop applies only to the six high-confidence request families above. A WAF cannot establish AI attribution from these signals.
+- Block/drop labels identify lab candidates for the six high-confidence request families above; they do not authorize production use. A WAF cannot establish AI attribution from these signals.
 
 ## Behavioral detection for agentic-like scanning
 
@@ -89,7 +91,7 @@ These conditions need to be mapped to the fields and event classifications avail
 
 - User-Agents, headers, IPs, and marker strings can be changed or spoofed. Use them as supporting evidence.
 - AI page-reader or coding-tool User-Agents such as Claude Code, Qwen Code, or Kimi CLI can be legitimate. Correlate them with scan bursts or exploit-family matches.
-- Historical cloud IPs can be reassigned. Use `historical_network_iocs.csv` for enrichment and historical searches; validate current reputation and internal telemetry before any block.
+- Network IP/domain indicators can age out or be reassigned. Use them for enrichment and historical searches only; never block them permanently. Any exceptional temporary incident control requires current verification, approval, an expiry, and a removal review.
 - A WAF cannot confirm that an upload created a file on the server. Correlate with EDR/FIM and application logs.
 - A WAF cannot observe an outbound OAST callback from the server. Use DNS, proxy, egress firewall, or NDR telemetry.
 - IDOR and business-logic authorization need application/API authorization checks.

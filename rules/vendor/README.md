@@ -1,26 +1,30 @@
 # Vendor rule manifests
 
-Paket ini menerjemahkan indikator ARTEX dan perilaku scanner agentic ke lembar konfigurasi untuk tiga platform. `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, dan route-scoped `AOF-WAF-024` ditandai **block/enforce/drop** karena polanya cukup tegas bila dipasang pada route yang sesuai. UA, header, marker SQL hasil laporan, source-map, XSS/NoSQL/LDAP/GraphQL context, dan command-canary tetap **alert/staging**. Response secret detection dibatasi pada platform yang dapat memeriksa response.
+> **NOT PRODUCTION-READY — LAB/STAGING ONLY.** Jangan import atau enforce worksheet ini pada aplikasi, WAF, atau firewall produksi. Sintaks dan perilaku belum diuji pada appliance live maupun traffic aplikasi Anda. Label action di CSV hanya kandidat untuk validasi lab, bukan instruksi deployment.
+>
+> **Network IOCs are enrichment/hunting only.** Jangan jadikan IP/domain dari paket ini permanent block. Pengecualian incident response harus diverifikasi dengan telemetry terkini, disetujui secara eksplisit, dibatasi scope-nya, diberi expiry, dan ditinjau untuk dihapus.
 
-| Platform | Entry | Pilot action |
+Paket ini menerjemahkan indikator ARTEX dan perilaku scanner agentic ke worksheet konfigurasi manual untuk tiga platform. Kandidat `block/enforce/drop` hanya untuk pengujian terisolasi pada lab/staging. UA, header, marker SQL hasil laporan, source-map, XSS/NoSQL/LDAP/GraphQL context, dan command-canary tetap **alert/context**. Response secret detection dibatasi pada platform yang dapat memeriksa response.
+
+| Platform | Entry | Lab-only candidate action |
 |---|---:|---|
 | F5 BIG-IP Advanced WAF / ASM 17.1.x | 65 | Enforce only for mapped high-confidence IDs |
 | FortiWeb 7.4.x (baseline 7.4.10) | 71 | Alert & Deny for mapped high-confidence IDs |
 | Palo Alto PAN-OS 11.1.x (11.1.3+) | 72 | Drop for mapped high-confidence IDs |
 
-Kolom `target_version` pada setiap CSV menandai baseline sintaks yang dipakai. Ini baseline kompatibilitas konten; pastikan versi build dan license appliance cocok sebelum memasukkan rule.
+Kolom `target_version` pada setiap CSV menandai baseline sintaks yang dipakai; ini bukan bukti kompatibilitas atau kesiapan produksi. CSV bukan file import siap pakai. Validasi versi build, lisensi, field mapping, dan false positive secara manual di lab/staging.
 
 ## F5 BIG-IP Advanced WAF / ASM
 
-`f5_bigip_awaf_signatures.csv` berisi rule DSL untuk kolom **Rule** pada custom attack signature. Baseline BIG-IP 17.1.x tercakup dalam dokumentasi signature DSL. Buat signature bertipe Request, masukkan DSL, lalu masukkan signature ke signature set yang dipakai oleh policy aplikasi. Gunakan **Enforced block + alarm** untuk `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, dan route-scoped `AOF-WAF-024`; pertahankan staging pada indikator kontekstual. `AOF-WAF-020` memakai signature type Response dan perlu divalidasi pada BIG-IP 17.1.x. CSV ini adalah lembar input, bukan file import XML. Rule `AOF-WAF-015` perlu decoder JWT di aplikasi/API gateway dan tidak dibuat sebagai regex raw request.
+`f5_bigip_awaf_signatures.csv` berisi rule DSL untuk kolom **Rule** pada custom attack signature. Untuk lab/staging saja, kandidat enforcement dapat diuji pada enam ID yang disebutkan; jangan pasang di policy produksi. `AOF-WAF-020` memakai signature type Response dan perlu validasi lab. CSV ini adalah lembar input manual, bukan file import XML. Rule `AOF-WAF-015` perlu decoder JWT di aplikasi/API gateway dan tidak dibuat sebagai regex raw request.
 
 ## FortiWeb
 
-`fortiweb_custom_signatures.csv` adalah lembar input untuk **Web Protection > Known Attacks > Custom Signature**, dengan baseline branch 7.4.x. Untuk indikator kontekstual, set `Direction=Request`, `Action=Alert`, `Case Sensitive=No`, lalu pilih `Target` dan masukkan `Regex`. Untuk `AOF-WAF-006`, `011`, `012`, `022`, `023`, dan route-scoped `024`, worksheet memakai `Alert & Deny` pada route yang memang sesuai. Response private-key marker memakai Direction=Response; `Erase & Alert` perlu mode aktif, dan dokumentasi Fortinet menyarankan response rewrite untuk pencegahan yang andal. Setiap baris memakai satu condition. Kaitkan signature ke group sesuai kolom `group`: `AOF-Indicator-Alert` untuk indikator dan payload, `AOF-ToolContext-Alert` untuk tool/User-Agent ber-confidence rendah. Custom signatures dalam satu group dievaluasi sebagai OR, sedangkan conditions dalam satu signature sebagai AND. Kaitkan group ke signature rule/protection profile aplikasi.
+`fortiweb_custom_signatures.csv` adalah worksheet manual untuk **Web Protection > Known Attacks > Custom Signature**, baseline branch 7.4.x. Action `Alert & Deny` pada enam ID hanya kandidat uji lab/staging; jangan kaitkan worksheet ini ke protection profile produksi. Untuk response private-key marker, validasi mode dan response rewrite di lab. Setiap baris memakai satu condition. Kaitkan signature ke group sesuai kolom `group` hanya dalam environment uji.
 
 ## Palo Alto Networks NGFW / PAN-OS
 
-`paloalto_pan_os_signatures.csv` berisi field untuk custom vulnerability threat signature, diset ke baseline PAN-OS 11.1.x. Buat custom threat bertipe vulnerability, tambahkan satu Pattern Match condition dengan context dan pattern pada CSV, enable threat ID di Vulnerability Protection profile, lalu gunakan `Drop` untuk `AOF-WAF-006`, `011`, `012`, `022`, `023`, dan route-scoped `024`; gunakan `Alert` untuk indikator kontekstual lain. Contoh ID `6800001+` berlaku pada PAN-OS 10.0+; pastikan ID belum digunakan. PAN-OS yang lebih lama memakai rentang ID berbeda dan batas regex lebih ketat. Fitur ini memerlukan Threat Prevention atau Advanced Threat Prevention. Inspection HTTP terenkripsi memerlukan decryption policy yang sesuai.
+`paloalto_pan_os_signatures.csv` berisi worksheet field untuk custom vulnerability threat signature, baseline PAN-OS 11.1.x. `Drop` pada enam ID hanya kandidat uji lab/staging. Jangan aktifkan threat ID ini pada Vulnerability Protection profile produksi. Contoh ID `6800001+` dan batas fitur tetap perlu diverifikasi pada appliance target.
 
 PAN-OS Threat Prevention bukan reverse-proxy WAF. Gunakan ini untuk threat inspection pada traffic yang dapat didecode oleh firewall. Untuk korelasi urutan route enumeration lalu exploit attempts (`AOF-BEH-011`), kirim log vendor ke SIEM dan korelasikan pada trusted client IP + host dalam jendela lima menit.
 

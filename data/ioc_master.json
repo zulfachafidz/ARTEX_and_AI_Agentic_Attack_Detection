@@ -263,9 +263,9 @@
       "framework": "ARTEX",
       "confidence": "High",
       "direction": "outbound_from_internal",
-      "recommended_use": "DNS/TLS/egress hunt; verify live resolution and ownership before block",
+      "recommended_use": "Enrichment/hunt only; never permanent block. Any approved incident-response control must be time-limited",
       "source_id": "SRC-009",
-      "caveat": "Published associated infrastructure; domain/Ioc can age out."
+      "caveat": "Published associated infrastructure; domain/IOC can age out or change ownership; never permanent block."
     },
     {
       "id": "ARTEX-DOM-002",
