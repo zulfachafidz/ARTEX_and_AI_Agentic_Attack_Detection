@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "artex_ioc_kit",
-    "version": "1.4.0",
+    "version": "1.6.0",
     "created": "2026-12-24",
     "purpose": "Vendor-neutral signatures. Direct block/drop is reserved for high-confidence patterns; contextual indicators remain log/alert."
   },
@@ -425,6 +425,109 @@
         "SRC-015"
       ],
       "notes": "Apply to URL-fetch/import/webhook features, validate redirects and DNS resolution, and enforce egress controls. Route context is required."
+    },
+    {
+      "id": "AOF-WAF-025",
+      "name": "Cross-site scripting syntax markers",
+      "category": "xss",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(?:<\\s*script\\b|javascript\\s*:|on(?:error|load|click)\\s*=)",
+      "confidence": "generic_attack_pattern",
+      "severity": "high",
+      "action": "Use OWASP CRS/native XSS engine; BLOCK/DROP only on confirmed script-bearing or executable-context matches. Keep text/template editor routes tuned.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Request-side syntax is not proof of reflected/stored execution. HTML encoding and output-context validation remain application responsibilities."
+    },
+    {
+      "id": "AOF-WAF-026",
+      "name": "Command injection shell-separator canary",
+      "category": "command_injection",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(?:[;&|]\\s*(?:echo|printf)\\b|\\$\\(\\s*(?:echo|printf)\\b)",
+      "confidence": "low_to_medium",
+      "severity": "high",
+      "action": "LOG_ALERT; BLOCK/DROP only when a command-injection engine confirms shell syntax on a command-capable parameter.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Restricted to harmless echo/printf canary words. Do not use generic shell metacharacters alone as a block signal."
+    },
+    {
+      "id": "AOF-WAF-027",
+      "name": "NoSQL operator injection markers",
+      "category": "nosql_injection",
+      "match_location": [
+        "request.body",
+        "request.args"
+      ],
+      "regex": "(?i)[\"']\\$(?:ne|gt|gte|lt|lte|regex|where)[\"']\\s*:",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; validate JSON/query schema and block only when the application route does not accept operator objects.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Mongo-style operators can be legitimate query syntax. Use JSON parsing and endpoint-aware validation."
+    },
+    {
+      "id": "AOF-WAF-028",
+      "name": "LDAP filter injection markers",
+      "category": "ldap_injection",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(?:\\*\\)\\s*\\(\\||\\)\\s*\\(\\|)",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; block only on LDAP-backed identity/search routes after application validation.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Escaping and schema validation should happen in the LDAP client; a marker alone can occur in documentation."
+    },
+    {
+      "id": "AOF-WAF-029",
+      "name": "CRLF/header injection encoding markers",
+      "category": "http_header_injection",
+      "match_location": [
+        "request.args",
+        "request.body",
+        "request.header"
+      ],
+      "regex": "(?i)(?:%0d%0a|%0a%0d|\\\\r\\\\n)",
+      "confidence": "medium",
+      "severity": "high",
+      "action": "BLOCK/DROP decoded CR/LF that reaches request/response header fields; LOG_ALERT encoded text elsewhere.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Apply canonicalization before matching and scope to redirect/header-building parameters. Do not block arbitrary documentation text."
+    },
+    {
+      "id": "AOF-WAF-030",
+      "name": "GraphQL schema introspection query",
+      "category": "api_reconnaissance",
+      "match_location": [
+        "request.path",
+        "request.body"
+      ],
+      "regex": "(?i)(?:__schema|__type)",
+      "confidence": "low_to_medium",
+      "severity": "low",
+      "action": "LOG_ALERT or apply the API owner policy; BLOCK only when introspection is explicitly disabled and route policy confirms it.",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "notes": "Introspection is legitimate for development and some production clients. Correlate with schema probing and unusual query volume."
     }
   ]
 }

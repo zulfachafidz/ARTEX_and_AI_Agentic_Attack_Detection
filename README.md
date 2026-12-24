@@ -2,7 +2,7 @@
 
 Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive frameworks, and automated or agentic web scanning.
 
-**Version:** 1.4.0  
+**Version:** 1.6.0  
 **Curated:** 2026-12-24  
 **Status:** Detection starter pack. Vendor manifests are configuration worksheets and need review on the target appliance.
 
@@ -23,6 +23,7 @@ The kit combines public indicators, request patterns, and behavioral signals. In
 | `data/ioc_master.csv` | IOC catalog with confidence, direction, source IDs, recommended use, and caveats. |
 | `data/ioc_master.json` | JSON representation of the IOC catalog. |
 | `data/attack_patterns.csv` | Reconnaissance and exploit behavior examples. |
+| `data/waf_payload_catalog.csv` | 98 synthetic payload-family fixtures with expected detection and safety notes; this is separate from the IOC list. |
 | `data/historical_network_iocs.csv` | Historical IP enrichment from advisories. Do not use as a permanent blocklist. |
 | `data/egress_watchlist.csv` | LLM, webhook, and OAST destinations for egress monitoring. |
 | `data/framework_matrix.json` | Framework status, observed fingerprints, and telemetry relevance. |
@@ -35,6 +36,10 @@ The kit combines public indicators, request patterns, and behavioral signals. In
 | `tests/waf_test_vectors.csv` | Synthetic matching fixtures; payload-like strings are for isolated WAF validation only and must not be sent to production targets. |
 | `docs/telemetry_coverage.csv` | Maps detections to WAF, SIEM, EDR/FIM, database, DNS, and egress telemetry. |
 | `MANIFEST.sha256` | SHA-256 checksums for package files. |
+
+## IOC and payload data
+
+`data/ioc_master.csv` is an indicator catalog, so its row count is not a payload-coverage measure. `data/waf_payload_catalog.csv` contains 98 non-destructive canary fixtures across SQLi, XSS, SSTI, traversal, XXE, SSRF, command-injection markers, NoSQL/LDAP, JWT, and header validation. Payload-like strings are for isolated WAF matching only; never submit them to production applications.
 
 ## Vendor baselines
 
@@ -60,11 +65,12 @@ High-confidence patterns are mapped to direct enforcement: MySQL log-file poison
 
 `tests/waf_test_vectors.csv` can support regression checks, but the appliance-specific signatures must also be validated on the actual product and version before production enforcement.
 
-## ARTEX-specific additions in v1.4.0
+## Detection expansion in v1.6.0
 
 - Added the optional `ARTEX-Assessment/1.0` User-Agent as an enrichment clue, not proof of attribution.
 - Added One API `isCliRequest` route-scoped alerting, the reported `selhavingect` SQL keyword-splitting marker, source-map/debug discovery, and response private-key marker coverage.
 - Added multi-source same-payload correlation, LLM gateway discovery sequencing, and credential spray followed by sensitive access.
+- Expanded the payload catalog to 98 fixtures; added XSS, command injection, NoSQL, LDAP, CRLF, GraphQL, method, and parameter-differential coverage. Payload-like strings remain lab-only canaries.
 - Direct block/drop applies only to the six high-confidence request families above. A WAF cannot establish AI attribution from these signals.
 
 ## Behavioral detection for agentic-like scanning
@@ -112,6 +118,9 @@ Thresholds are starting points from the cited reporting, not universal blocking 
 - Community project, [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
 
 For the complete source inventory and indicator provenance, see `data/sources.csv` and `docs/SOURCES.md`.
+
+
+
 
 
 

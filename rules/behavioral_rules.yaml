@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "artex_ioc_kit_behavioral_rules",
-    "version": "1.4.0",
+    "version": "1.6.0",
     "created": "2026-12-24",
     "note": "Thresholds are starting points from public reporting and must be baselined per app/tenant."
   },
@@ -376,6 +376,57 @@
         "Approved identity migration or password reset windows",
         "Corporate NAT and shared egress",
         "Service accounts with documented rotation"
+      ]
+    },
+    {
+      "id": "AOF-BEH-015",
+      "name": "GraphQL introspection followed by schema fuzzing",
+      "window_seconds": 180,
+      "group_by": [
+        "trusted_client_ip",
+        "principal_or_api_key",
+        "host",
+        "graphql_endpoint"
+      ],
+      "conditions": {
+        "graphql_introspection_seen": true,
+        "distinct_graphql_fields_gte": 20,
+        "client_4xx_or_5xx_gte": 10
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "action": "ALERT or CHALLENGE; BLOCK only if the application explicitly disables introspection and the same client continues schema probing.",
+      "false_positive_controls": [
+        "GraphQL developer tools",
+        "Approved API scanners",
+        "Persisted-query rollout and schema generation jobs"
+      ]
+    },
+    {
+      "id": "AOF-BEH-016",
+      "name": "HTTP method and parameter parser differential probing",
+      "window_seconds": 120,
+      "group_by": [
+        "trusted_client_ip",
+        "host",
+        "normalized_path"
+      ],
+      "conditions": {
+        "distinct_http_methods_gte": 4,
+        "duplicate_parameter_variants_gte": 5,
+        "client_4xx_or_5xx_gte": 5
+      },
+      "severity": "medium",
+      "source_ids": [
+        "SRC-012"
+      ],
+      "action": "ALERT; BLOCK disallowed methods by route policy and challenge repeated parser-differential probes.",
+      "false_positive_controls": [
+        "REST clients using documented repeated parameters",
+        "CORS preflight OPTIONS",
+        "Approved integration tests"
       ]
     }
   ]

@@ -1,12 +1,12 @@
 # Vendor rule manifests
 
-Paket ini menerjemahkan indikator ARTEX dan perilaku scanner agentic ke lembar konfigurasi untuk tiga platform. `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, dan route-scoped `AOF-WAF-024` ditandai **block/enforce/drop** karena polanya cukup tegas bila dipasang pada route yang sesuai. UA, header, marker SQL hasil laporan, dan source-map tetap **alert/staging**. Response secret detection dibatasi pada platform yang dapat memeriksa response.
+Paket ini menerjemahkan indikator ARTEX dan perilaku scanner agentic ke lembar konfigurasi untuk tiga platform. `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, dan route-scoped `AOF-WAF-024` ditandai **block/enforce/drop** karena polanya cukup tegas bila dipasang pada route yang sesuai. UA, header, marker SQL hasil laporan, source-map, XSS/NoSQL/LDAP/GraphQL context, dan command-canary tetap **alert/staging**. Response secret detection dibatasi pada platform yang dapat memeriksa response.
 
 | Platform | Entry | Pilot action |
 |---|---:|---|
-| F5 BIG-IP Advanced WAF / ASM 17.1.x | 59 | Enforce only for mapped high-confidence IDs |
-| FortiWeb 7.4.x (baseline 7.4.10) | 65 | Alert & Deny for mapped high-confidence IDs |
-| Palo Alto PAN-OS 11.1.x (11.1.3+) | 66 | Drop for mapped high-confidence IDs |
+| F5 BIG-IP Advanced WAF / ASM 17.1.x | 65 | Enforce only for mapped high-confidence IDs |
+| FortiWeb 7.4.x (baseline 7.4.10) | 71 | Alert & Deny for mapped high-confidence IDs |
+| Palo Alto PAN-OS 11.1.x (11.1.3+) | 72 | Drop for mapped high-confidence IDs |
 
 Kolom `target_version` pada setiap CSV menandai baseline sintaks yang dipakai. Ini baseline kompatibilitas konten; pastikan versi build dan license appliance cocok sebelum memasukkan rule.
 
@@ -43,6 +43,7 @@ PAN-OS Threat Prevention bukan reverse-proxy WAF. Gunakan ini untuk threat inspe
 - F5: [Writing Custom Attack Signatures](https://techdocs.f5.com/en-us/bigip-14-1-0/big-ip-asm-attack-and-bot-signatures-14-1-0/writing-custom-attack-signatures.html) dan [Signature Syntax](https://techdocs.f5.com/en-us/bigip-14-1-0/big-ip-asm-attack-and-bot-signatures-14-1-0/signature-syntax.html)
 - Fortinet: [Defining custom data leak & attack signatures](https://docs.fortinet.com/document/fortiweb/7.4.2/administration-guide/780071/defining-custom-data-leak-attack-signatures)
 - Palo Alto Networks: [Create a Custom Threat Signature](https://docs.paloaltonetworks.com/advanced-threat-prevention/custom-signatures/custom-application-and-threat-signatures/create-a-custom-threat-signature), [Custom Signature Contexts](https://docs.paloaltonetworks.com/advanced-threat-prevention/custom-signatures-reference/custom-signature-contexts), dan [Pattern Requirements](https://docs.paloaltonetworks.com/advanced-threat-prevention/custom-signatures/custom-application-and-threat-signatures/custom-signature-pattern-requirements)
+
 
 
 
