@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "artex_ioc_kit_behavioral_rules",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "created": "2026-12-24",
     "note": "Thresholds are starting points from public reporting and must be baselined per app/tenant."
   },
@@ -296,6 +296,86 @@
         "Authorized penetration tests and vulnerability scanners",
         "Synthetic monitoring or API clients that discover routes before exercising them",
         "Trusted client IP derived only from configured proxy headers"
+      ]
+    },
+    {
+      "id": "AOF-BEH-012",
+      "name": "Distributed workers replay the same attack fingerprint",
+      "window_seconds": 600,
+      "group_by": [
+        "host",
+        "normalized_path_family",
+        "normalized_payload_fingerprint"
+      ],
+      "conditions": {
+        "distinct_source_ips_gte": 3,
+        "same_high_confidence_attack_fingerprint": true,
+        "requests_gte": 3
+      },
+      "severity": "high",
+      "source_ids": [
+        "SRC-016",
+        "SRC-015"
+      ],
+      "action": "BLOCK/DROP repeated requests matching the confirmed attack fingerprint across the cluster; alert and challenge otherwise. Never block on source-IP diversity alone.",
+      "false_positive_controls": [
+        "Approved distributed pentest ranges with expiry",
+        "Shared NAT, CDN, and legitimate multi-region clients",
+        "Trust forwarded client IP only through configured proxy chain"
+      ]
+    },
+    {
+      "id": "AOF-BEH-013",
+      "name": "LLM gateway discovery followed by management probing",
+      "window_seconds": 180,
+      "group_by": [
+        "trusted_client_ip",
+        "principal_or_api_key",
+        "host"
+      ],
+      "conditions": {
+        "model_list_request_seen": true,
+        "and_any": [
+          "unauthenticated_management_or_provider_config_attempt",
+          "repeated_inference_or_health_checks_from_first_seen_client"
+        ]
+      },
+      "severity": "medium",
+      "source_ids": [
+        "SRC-015",
+        "SRC-016"
+      ],
+      "action": "ALERT or CHALLENGE; do not block ordinary model listing or inference alone. Escalate when management/config access is unauthenticated or followed by secret-like response exposure.",
+      "false_positive_controls": [
+        "Newly deployed SDKs and model gateways",
+        "Health checks and approved load tests",
+        "Service account onboarding and rotation"
+      ]
+    },
+    {
+      "id": "AOF-BEH-014",
+      "name": "Credential spray followed by sensitive application access",
+      "window_seconds": 600,
+      "group_by": [
+        "host",
+        "auth_endpoint",
+        "trusted_client_ip_or_identity"
+      ],
+      "conditions": {
+        "distinct_accounts_attempted_gte": 10,
+        "login_failures_gte": 20,
+        "success_followed_by_sensitive_admin_or_export_access": true
+      },
+      "severity": "critical",
+      "source_ids": [
+        "SRC-015",
+        "SRC-016"
+      ],
+      "action": "BLOCK/RATE-LIMIT the confirmed spray source at the auth edge; revoke or contain the successful session and alert identity/SIEM responders. Require identity telemetry to confirm the follow-on access.",
+      "false_positive_controls": [
+        "Approved identity migration or password reset windows",
+        "Corporate NAT and shared egress",
+        "Service accounts with documented rotation"
       ]
     }
   ]

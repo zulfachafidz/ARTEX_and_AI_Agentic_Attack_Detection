@@ -48,3 +48,19 @@
   https://coreruleset.org/  
   Use: Baseline WAF coverage for SQLi, XSS, LFI/RFI, code injection, SSTI, shell injection, scanner/bot detection and related classes.
 
+
+- **SRC-013 — BaaRai/ARTEX official repository** (checked 2026-12-24)  
+  https://github.com/BaaRai/ARTEX  
+  Use: Current architecture, multi-agent workflow, and bundled scanner toolchain. Main branch can change.
+
+- **SRC-014 — BaaRai/ARTEX Scanner User-Agent documentation** (checked 2026-12-24)  
+  https://github.com/BaaRai/ARTEX/blob/main/docs/scanner-user-agent.md  
+  Use: Optional `ARTEX-Assessment/1.0` label, limited request-path coverage, and self-declared-header caveat.
+
+- **SRC-015 — AWS Security Blog: How to detect and defend against ARTEX AI agent activity** (2026-12-18)  
+  https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/  
+  Use: Behavior-first detection, exposed credentials, SSRF to metadata, fast discovery bursts, and sequence correlation.
+
+- **SRC-016 — Palo Alto Networks Unit 42: ARTEX Agent Prompts and Attacks** (2026-12-21)  
+  https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt  
+  Use: Proxy rotation, agent workflow, and reported SQL keyword splitting / credential / private-key findings. The reported target outcomes were not independently verified by the decoys.

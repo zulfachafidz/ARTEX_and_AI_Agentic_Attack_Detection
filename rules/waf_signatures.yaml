@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "artex_ioc_kit",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "created": "2026-12-24",
-    "purpose": "Vendor-neutral starter signatures. Default mode is LOG/ALERT; tune before blocking."
+    "purpose": "Vendor-neutral signatures. Direct block/drop is reserved for high-confidence patterns; contextual indicators remain log/alert."
   },
   "rules": [
     {
@@ -107,7 +107,7 @@
       "regex": "(?i)(set\\s+global\\s+general_log_file|general_log_file\\s*=|set\\s+global\\s+general_log\\s*=\\s*1)",
       "confidence": "high",
       "severity": "critical",
-      "action": "BLOCK only when request reaches exposed SQL/admin feature and rule is validated; otherwise LOG_ALERT",
+      "action": "BLOCK/DROP on exposed SQL/admin routes when this exact MySQL global logging/file-path technique is present; otherwise LOG_ALERT.",
       "source_ids": [
         "SRC-007",
         "SRC-006"
@@ -126,7 +126,7 @@
       "regex": "(?i)(union\\s+(all\\s+)?select|information_schema|load_file\\s*\\(|into\\s+outfile|sleep\\s*\\(|benchmark\\s*\\(|waitfor\\s+delay|@@version)",
       "confidence": "generic_attack_pattern",
       "severity": "high",
-      "action": "Use OWASP CRS / native SQLi engine; this regex is supplemental only",
+      "action": "Use OWASP CRS/native SQLi detection. Broad single-keyword matches stay LOG_ALERT; direct blocking is reserved for AOF-WAF-022 structural SQLi patterns on untrusted input.",
       "source_ids": [
         "SRC-001",
         "SRC-007",
@@ -162,7 +162,7 @@
       "regex": "(?i)(<!DOCTYPE|<!ENTITY|SYSTEM\\s+[\\\"\\']|PUBLIC\\s+[\\\"\\'])",
       "confidence": "generic_attack_pattern",
       "severity": "high",
-      "action": "Block only on XML-capable endpoints after parser/content-type validation",
+      "action": "BLOCK/DROP on XML-capable routes only when an external entity declaration using SYSTEM/PUBLIC is confirmed; bare DTD/entity markers stay LOG_ALERT.",
       "source_ids": [
         "SRC-001",
         "SRC-006",
@@ -182,7 +182,7 @@
       "regex": "(?i)(169\\.254\\.169\\.254|metadata\\.google\\.internal|127\\.0\\.0\\.1|localhost|\\[::1\\])",
       "confidence": "generic_attack_pattern",
       "severity": "high",
-      "action": "Validate URL parsing, DNS resolution, redirects and egress allowlists; do not rely on regex alone",
+      "action": "BLOCK/DROP metadata link-local/cloud targets in user-controlled URL-fetch fields after URL parsing; localhost/loopback markers stay LOG_ALERT unless route policy confirms SSRF.",
       "source_ids": [
         "SRC-002",
         "SRC-006"
@@ -201,7 +201,7 @@
       "regex": "(?i)(\\.\\./|%2e%2e%2f|%252e%252e%252f|%2e%2e%5c|%252e%252e%255c)",
       "confidence": "generic_attack_pattern",
       "severity": "high",
-      "action": "Use canonicalized path inspection and native LFI/RFI protections",
+      "action": "BLOCK/DROP after canonicalization when traversal reaches a file/path input; keep route-specific exceptions explicit.",
       "source_ids": [
         "SRC-012"
       ],
@@ -217,7 +217,7 @@
       "regex": "(?i)(^|/)(\\.env|\\.git/|wp-config\\.php|web\\.config|appsettings\\.json|id_rsa|id_ed25519|credentials)(/|$|\\?)",
       "confidence": "generic_attack_pattern",
       "severity": "high",
-      "action": "BLOCK access to these resources unless explicitly required",
+      "action": "BLOCK/DROP these sensitive deployment/repository paths by default; allow only routes explicitly approved to serve them.",
       "source_ids": [
         "SRC-001",
         "SRC-006"
@@ -291,6 +291,140 @@
         "SRC-011"
       ],
       "notes": "Community behavior content identifies page-reader UAs as supporting context when the same source also generates attack traffic."
+    },
+    {
+      "id": "AOF-WAF-017",
+      "name": "Optional ARTEX assessment User-Agent",
+      "category": "framework_fingerprint",
+      "match_location": [
+        "request.header.user-agent"
+      ],
+      "regex": "(?i)^ARTEX-Assessment/1\\.0(?:\\s+\\(engagement=[A-Za-z0-9._-]{1,64}\\))?$",
+      "confidence": "medium",
+      "severity": "low",
+      "action": "TAG_ONLY; never block on this label alone.",
+      "source_ids": [
+        "SRC-014"
+      ],
+      "notes": "Optional self-declared label on supported ARTEX task HTTP requests and approved origins. Shell/external-tool, browser, MCP, and other paths may not carry it; easy to spoof."
+    },
+    {
+      "id": "AOF-WAF-018",
+      "name": "One API isCliRequest header probe",
+      "category": "auth_bypass_probe",
+      "match_location": [
+        "request.header.isCliRequest"
+      ],
+      "regex": "(?i)^.+$",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; correlate with known One API family route and authentication result; never block the header alone.",
+      "source_ids": [
+        "SRC-015"
+      ],
+      "notes": "AWS reported this header in an authentication-bypass technique affecting a One API family. Scope to the affected application/route and validate the deployment."
+    },
+    {
+      "id": "AOF-WAF-019",
+      "name": "Reported SQL keyword-splitting marker",
+      "category": "sql_injection",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)selhavingect",
+      "confidence": "low_to_medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; normalize and correlate with native SQLi detection; do not block on this single reported string.",
+      "source_ids": [
+        "SRC-016"
+      ],
+      "notes": "Unit 42 records this as an agent-reported example of keyword-filter evasion. Their decoys did not return usable attack responses, so treat it as a test marker rather than a verified working payload."
+    },
+    {
+      "id": "AOF-WAF-020",
+      "name": "Private key material in HTTP response",
+      "category": "sensitive_response_disclosure",
+      "match_location": [
+        "response.body"
+      ],
+      "regex": "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+      "confidence": "high",
+      "severity": "critical",
+      "action": "BLOCK_RESPONSE_AND_ALERT where response inspection supports it; otherwise use response DLP/rewrite and remediate the secret at source.",
+      "source_ids": [
+        "SRC-015",
+        "SRC-016"
+      ],
+      "notes": "High-confidence PEM private-key armor marker. Do not scan/retain full secret values in logs; use a synthetic canary in tests. PAN-OS worksheet does not map this to generic 2xx response-body inspection."
+    },
+    {
+      "id": "AOF-WAF-021",
+      "name": "Source map and debug/config discovery",
+      "category": "sensitive_file_discovery",
+      "match_location": [
+        "request.path"
+      ],
+      "regex": "(?i)(?:\\.js\\.map$|(?:^|/)(?:runtime-config|app-config)\\.json$|(?:^|/)debug(?:/|$))",
+      "confidence": "medium",
+      "severity": "medium",
+      "action": "LOG_ALERT; BLOCK only where these resources are not intentionally public or the response exposes sensitive content.",
+      "source_ids": [
+        "SRC-015"
+      ],
+      "notes": "Correlate with route enumeration and response status/body. Source maps, debug routes, and configuration files were reported as secret-discovery surfaces; public source maps can be legitimate."
+    },
+    {
+      "id": "AOF-WAF-022",
+      "name": "High-confidence structural SQL injection",
+      "category": "sql_injection",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(?:\\bunion(?:\\s+all)?\\s+select\\b|\\bload_file\\s*\\(|\\binto\\s+outfile\\b|\\b(?:sleep|benchmark)\\s*\\(|\\bwaitfor\\s+delay\\b)",
+      "confidence": "high",
+      "severity": "high",
+      "action": "BLOCK/DROP on untrusted query/body fields when structural SQLi tokens match; keep explicit route exceptions only for documented SQL/code samples.",
+      "source_ids": [
+        "SRC-007",
+        "SRC-012"
+      ],
+      "notes": "Separate from broad keyword/context rule AOF-WAF-007. Use native CRS parsing, canonicalization, and application route scope."
+    },
+    {
+      "id": "AOF-WAF-023",
+      "name": "External XML entity declaration",
+      "category": "xxe",
+      "match_location": [
+        "request.body"
+      ],
+      "regex": "(?i)<!ENTITY\\s+[A-Za-z0-9_.:-]+\\s+(?:SYSTEM|PUBLIC)\\b",
+      "confidence": "high",
+      "severity": "critical",
+      "action": "BLOCK/DROP on XML/SOAP-capable routes when this external entity declaration is present; reject or disable external entity resolution in the application parser too.",
+      "source_ids": [
+        "SRC-012",
+        "SRC-016"
+      ],
+      "notes": "Narrower than a bare <!DOCTYPE or <!ENTITY marker, which stays alert-only under AOF-WAF-009."
+    },
+    {
+      "id": "AOF-WAF-024",
+      "name": "Cloud metadata SSRF target",
+      "category": "ssrf",
+      "match_location": [
+        "request.args",
+        "request.body"
+      ],
+      "regex": "(?i)(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|fd00:ec2::254)",
+      "confidence": "high",
+      "severity": "critical",
+      "action": "BLOCK/DROP when a parsed user-controlled URL-fetch target points to a link-local/cloud metadata endpoint; bare text references stay LOG_ALERT.",
+      "source_ids": [
+        "SRC-015"
+      ],
+      "notes": "Apply to URL-fetch/import/webhook features, validate redirects and DNS resolution, and enforce egress controls. Route context is required."
     }
   ]
 }

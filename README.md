@@ -1,83 +1,120 @@
-# artex_ioc_kit
+# ARTEX and Agentic Attack Detection Kit
 
-**Versi:** 1.3.0  
-**Tanggal kurasi:** 24 Desember 2026  
-**Tujuan:** starter kit threat hunting dan tuning WAF untuk ARTEX serta agentic offensive frameworks (AOF) / AI-assisted scanners yang sejenis.
+Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive frameworks, and automated or agentic web scanning.
 
-## Cakupan
+**Version:** 1.4.0  
+**Curated:** 2026-12-24  
+**Status:** Detection starter pack. Vendor manifests are configuration worksheets and need review on the target appliance.
 
-Kit ini menggabungkan indikator dan TTP publik tentang ARTEX dan beberapa framework terkait: CAIRN, PentAGI, CyberStrikeAI, HexStrike AI, serta fork/varian seperti ScopeWeaver. Kit juga mencakup perilaku umum automated/agentic scanning yang bisa muncul tanpa User-Agent atau nama framework yang jelas.
+## What this kit detects
 
-**Pemisahan penting:**
-- `ARTEX-specific`: indikator dengan sumber langsung yang mengaitkannya ke ARTEX.
-- `Cross-framework`: fingerprint framework AOF lain yang disebut oleh sumber.
-- `Generic scanner/tool`: `curl`, `wget`, Python HTTP clients, Nmap, Nuclei, ffuf, sqlmap, dan sejenisnya. Ini konteks saja karena juga digunakan secara sah.
-- `Generic attack pattern`: SQLi, SSRF, XXE, SSTI, path traversal, file upload, dan sensitive-file discovery. Ini bukan signature eksklusif ARTEX.
+The kit combines public indicators, request patterns, and behavioral signals. Indicators are labeled by scope:
 
-## Isi paket
+- **ARTEX-specific:** directly reported ARTEX markers and behaviors.
+- **Cross-framework:** reported markers for related frameworks or forks.
+- **Scanner/tool context:** User-Agent or tool-name clues such as Nuclei, ffuf, curl, and Python HTTP clients. These can be used legitimately and must not trigger a block on their own.
+- **Generic attack patterns:** SQL injection, SSRF, XXE, SSTI, path traversal, sensitive-file discovery, and related techniques. These are not unique to ARTEX.
+- **Agentic-like behavior:** staged route enumeration, payload attempts, and retries. This can indicate automation; it does not prove that AI was used.
 
-| Path | Isi |
+## Package contents
+
+| Path | Purpose |
 |---|---|
-| `data/ioc_master.csv` | IOC dan fingerprint dengan confidence, direction, sumber, dan caveat. |
-| `data/historical_network_iocs.csv` | IP historis dari advisori FBI. Dipisah antara ARTEX/campaign-related dan daftar broad agentic/SI-enabled. Jangan auto-block. |
-| `data/egress_watchlist.csv` | LLM API, webhook, dan OAST endpoints untuk monitoring egress; bukan denylist. |
-| `data/framework_matrix.json` | Perbandingan framework, status observasi, relevansi WAF, dan sumber. |
-| `data/sources.csv` | Daftar sumber dan tanggal publikasi. |
-| `rules/waf_signatures.yaml` | Signature vendor-neutral: lokasi inspeksi, regex, confidence, severity, dan aksi yang disarankan. |
-| `rules/behavioral_rules.yaml` | Behavioral detections untuk rate, path diversity, client-family burst, retry mutation, upload-followed-by-fetch, dan multi-IP probing. |
-| `rules/modsecurity_logonly.conf` | Contoh awal ModSecurity dalam mode `pass,log`; bukan konfigurasi produksi final. |
-| `rules/vendor/` | Rule manifests untuk F5 BIG-IP Advanced WAF, FortiWeb, dan Palo Alto PAN-OS; mulai dari alert/staging. |
-| `tests/waf_test_vectors.csv` | Marker test non-destruktif untuk menguji positive/negative matching. |
-| `docs/telemetry_coverage.csv` | Pemisahan deteksi WAF vs SIEM/EDR/DB/DNS/egress. |
+| `data/ioc_master.csv` | IOC catalog with confidence, direction, source IDs, recommended use, and caveats. |
+| `data/ioc_master.json` | JSON representation of the IOC catalog. |
+| `data/attack_patterns.csv` | Reconnaissance and exploit behavior examples. |
+| `data/historical_network_iocs.csv` | Historical IP enrichment from advisories. Do not use as a permanent blocklist. |
+| `data/egress_watchlist.csv` | LLM, webhook, and OAST destinations for egress monitoring. |
+| `data/framework_matrix.json` | Framework status, observed fingerprints, and telemetry relevance. |
+| `data/sources.csv` and `docs/SOURCES.md` | Source index and provenance. |
+| `rules/waf_signatures.yaml` | Vendor-neutral request signatures and recommended actions. |
+| `rules/behavioral_rules.yaml` | Behavioral heuristics for path diversity, retries, attack-family bursts, upload/fetch sequences, and multi-source probing. |
+| `rules/modsecurity_logonly.conf` | ModSecurity contextual rules in `pass,log` mode. |
+| `rules/modsecurity_enforce.conf` | Separate direct-deny examples for high-confidence MySQL log poisoning, structural SQLi, external XML entities, traversal, and sensitive-file requests. |
+| `rules/vendor/` | F5, FortiWeb, and PAN-OS configuration worksheets and platform notes. |
+| `tests/waf_test_vectors.csv` | Synthetic matching fixtures; payload-like strings are for isolated WAF validation only and must not be sent to production targets. |
+| `docs/telemetry_coverage.csv` | Maps detections to WAF, SIEM, EDR/FIM, database, DNS, and egress telemetry. |
+| `MANIFEST.sha256` | SHA-256 checksums for package files. |
 
-## Cara menggunakan
+## Vendor baselines
 
-1. Mulai dengan `data/ioc_master.csv` dan `rules/waf_signatures.yaml` untuk membuat custom rule dalam mode log/alert.
-2. Pastikan WAF memeriksa URI, query, header, request body, dan multipart filename. Aktifkan body inspection dengan batas ukuran yang sesuai.
-3. Normalisasi URL dan decoding secara konsisten sebelum matching. Uji percent/double encoding, variasi case, content-type, multipart, JSON, XML, dan parameter duplikat.
-4. Terapkan behavioral rules menggunakan log WAF/CDN/reverse proxy dan SIEM. Gunakan **real client IP** hanya dari trusted proxy chain.
-5. Gunakan `tests/waf_test_vectors.csv` untuk regression test sebelum dan sesudah deployment.
-6. Jalankan minimal satu siklus observasi (misalnya 7-14 hari) dengan baseline aplikasi, lalu tuning false positive. Baru pertimbangkan challenge/block untuk signature ber-confidence tinggi.
-7. Sinkronkan feed eksternal secara berkala dan catat `first_seen`, `last_seen`, `source`, `confidence`, `expires_at`, serta alasan perubahan.
+The versions below are syntax baselines recorded in the vendor worksheets. Confirm the exact appliance build and licensing before configuring them.
 
-## Threshold awal (bukan angka universal)
+| Platform | Baseline | Manifest | Format |
+|---|---|---|---|
+| F5 BIG-IP Advanced WAF / ASM | 17.1.x | `rules/vendor/f5_bigip_awaf_signatures.csv` | F5 custom-signature DSL entries for manual configuration. This CSV is not an import XML. |
+| FortiWeb | 7.4.x; baseline 7.4.10 | `rules/vendor/fortiweb_custom_signatures.csv` | GUI configuration worksheet for custom signatures and groups. |
+| Palo Alto Networks NGFW | PAN-OS 11.1.x; baseline 11.1.3+ | `rules/vendor/paloalto_pan_os_signatures.csv` | Custom vulnerability threat-signature worksheet. PAN-OS is represented as NGFW threat inspection, not as a reverse-proxy WAF. |
 
-- Microsoft: sumber yang meminta **100+ distinct paths** dan **50+ client 4xx** dalam satu menit dari satu IP patut diinvestigasi; ARTEX UAs `artex-enrich` dan `norma` juga ditandai.
-- MyCERT merangkum sinyal **3+ User-Agent families dari satu IP per menit**, dengan scanner fingerprint dan burst; jadikan alert/composite, bukan pemblokiran otomatis.
-- Behavioral rules lain dalam YAML adalah starter heuristics. Baseline sesuai aplikasi, shared NAT, CDN, uptime monitors, crawler, CI/CD dan approved pentest.
+High-confidence patterns are mapped to direct enforcement: MySQL log-file poisoning (`AOF-WAF-006`), canonicalized traversal (`AOF-WAF-011`), sensitive deployment/repository file requests (`AOF-WAF-012`), structural SQLi (`AOF-WAF-022`), external XML entities (`AOF-WAF-023`), and cloud metadata SSRF on URL-fetch routes (`AOF-WAF-024`). Framework/header labels, keyword-mutation markers, and source-map probes remain alert/context signals. Private-key response detection (`AOF-WAF-020`) is enforced only where response inspection is supported. The vendor CSV files are configuration worksheets, not universal import files; see `rules/vendor/README.md` for appliance-specific limits.
 
-## IP indicators: jangan langsung blokir permanen
+## Suggested rollout
 
-`historical_network_iocs.csv` menempatkan IP sebagai **historical enrichment**. FBI memperingatkan bahwa IP cloud/virtualisasi dapat dinamis atau dipakai ulang. Beberapa daftar FBI meliputi aktivitas agentic/SI-enabled yang lebih luas, bukan ARTEX saja. Gunakan untuk pencarian historis atau enrichment; validasi reputasi saat ini, ASN, hosting, waktu observasi, dan telemetry internal sebelum tindakan.
+1. Review the indicator and its `source_id` in `data/ioc_master.csv` before adding a rule.
+2. Apply the explicit block/drop mappings for `AOF-WAF-006`, `AOF-WAF-011`, `AOF-WAF-012`, `AOF-WAF-022`, `AOF-WAF-023`, and route-scoped `AOF-WAF-024` only where their documented conditions hold. Keep User-Agent, `isCliRequest`, SQL keyword-mutation, and source-map indicators in alert/context mode.
+3. Confirm the WAF inspects the required URI, query, headers, request body, and multipart fields. Set body-inspection limits to fit the application.
+4. Normalize and decode requests consistently. Review encoded paths, duplicate parameters, JSON/XML bodies, and multipart uploads in a test environment.
+5. Send WAF, CDN, and reverse-proxy events to the SIEM. Trust client IP only when it comes through the configured proxy chain.
+6. Keep response secret detection enabled only on appliances/routes with response inspection; use a synthetic canary and prevent secret logging. Tune contextual detections before enforcement.
+7. Refresh external indicators and record `first_seen`, `last_seen`, source, confidence, expiry, and change rationale.
 
-## Batasan deteksi
+`tests/waf_test_vectors.csv` can support regression checks, but the appliance-specific signatures must also be validated on the actual product and version before production enforcement.
 
-- User-Agent, header, marker, IP, dan nama file mudah diganti atau dipalsukan. User-Agent dari AI page-reader/coding tools (mis. Claude Code, Qwen Code, Kimi CLI) hanya konteks; tandai hanya bila berkorelasi dengan scan/exploit burst.
-- Bila nama scanner/framework tidak diketahui, gunakan korelasi perilaku `AOF-BEH-011` untuk urutan enumerasi route lalu percobaan beberapa keluarga serangan. Hasilnya menunjukkan perilaku otomatis/agentic-like, bukan bukti bahwa AI digunakan.
-- WAF tidak dapat membuktikan bahwa upload menghasilkan file di filesystem; korelasikan dengan EDR/FIM.
-- WAF tidak dapat melihat koneksi callback OAST yang keluar dari server; gunakan DNS, proxy, egress firewall, atau NDR.
-- IDOR dan business-logic authorization tidak bisa diselesaikan dengan regex; validasi authorization di aplikasi/API gateway.
-- Webserver spawning shell, DB log poisoning, cloud credential abuse, and role changes memerlukan EDR, database audit, identity/cloud audit, dan SIEM.
-- Regex dalam paket adalah starter signatures, bukan pengganti OWASP CRS atau native WAF managed rules.
+## ARTEX-specific additions in v1.4.0
 
-## Upstream detection content
+- Added the optional `ARTEX-Assessment/1.0` User-Agent as an enrichment clue, not proof of attribution.
+- Added One API `isCliRequest` route-scoped alerting, the reported `selhavingect` SQL keyword-splitting marker, source-map/debug discovery, and response private-key marker coverage.
+- Added multi-source same-payload correlation, LLM gateway discovery sequencing, and credential spray followed by sensitive access.
+- Direct block/drop applies only to the six high-confidence request families above. A WAF cannot establish AI attribution from these signals.
 
-Repositori **ThreatDefence/agentic-attack-detections** (MIT license) menyediakan rules lintas framework dan beberapa format, termasuk WAF untuk Cloudflare, AWS WAF, dan Azure WAF. Periksa rilis terbaru, baca provenance indikator, jalankan test suite, dan ambil hanya rule yang cocok dengan arsitektur Anda: https://github.com/ThreatDefence/agentic-attack-detections
+## Behavioral detection for agentic-like scanning
 
-Proofpoint/Emerging Threats juga merilis 12 Suricata rules ARTEX (DNS/TLS, HTTP response headers/cookie, dan User-Agent). Rule Suricata perlu diadaptasi/diterapkan pada IDS/NDR, bukan diimpor mentah sebagai WAF rule:
-- https://www.proofpoint.com/us/blog/threat-insight/security-brief-emerging-threats-artex-signatures-available-community
-- https://community.emergingthreats.net/t/coverage-for-artex-and-agentic-offensive-frameworks-aofs/3623
+Static signatures can miss scanners that rotate User-Agents or change payloads. `AOF-BEH-011` is a framework-agnostic correlation starter:
 
-Gunakan OWASP CRS sebagai fondasi generik untuk SQLi, XSS, LFI/RFI, code injection, SSTI, shell injection, scanner/bot detection, dan kategori terkait: https://coreruleset.org/
+- 5-minute window, grouped by trusted client IP and host;
+- at least 20 distinct reconnaissance paths;
+- at least 2 attack families;
+- at least 5 attack attempts after reconnaissance; and
+- at least 2 failed responses.
 
-## Sumber riset primer dan advisori
+These conditions need to be mapped to the fields and event classifications available in your SIEM. The YAML is a vendor-neutral rule specification, not a ready-to-import SIEM query. Treat the resulting alert as agentic-like or automated behavior, not as proof of AI use.
 
-Lihat `data/sources.csv`. Sumber kunci termasuk Microsoft Threat Intelligence (25 Nov 2026), FBI/IC3 (13 Nov dan 5 Des 2026), CISA (1 Des 2026), MyCERT (10 Des 2026), Google GTIG (30 Okt dan 16 Nov 2026), serta Proofpoint (21 Des 2026).
+## Tuning notes and limitations
 
-## Versi dan provenance
+- User-Agents, headers, IPs, and marker strings can be changed or spoofed. Use them as supporting evidence.
+- AI page-reader or coding-tool User-Agents such as Claude Code, Qwen Code, or Kimi CLI can be legitimate. Correlate them with scan bursts or exploit-family matches.
+- Historical cloud IPs can be reassigned. Use `historical_network_iocs.csv` for enrichment and historical searches; validate current reputation and internal telemetry before any block.
+- A WAF cannot confirm that an upload created a file on the server. Correlate with EDR/FIM and application logs.
+- A WAF cannot observe an outbound OAST callback from the server. Use DNS, proxy, egress firewall, or NDR telemetry.
+- IDOR and business-logic authorization need application/API authorization checks.
+- JWT `alg:none` detection requires JWT parsing and an algorithm allowlist. Raw string matching cannot reliably decode a Base64 JWT header.
+- Webserver shell spawning, database activity, cloud-credential abuse, and role changes need EDR, database, identity/cloud audit, and SIEM telemetry.
+- These starter signatures supplement OWASP CRS and native vendor protections; they do not replace them.
 
-- Kit dibuat sebagai curated starter content pada 2026-12-24.
-- Setiap indikator memuat `source_id` di CSV. Baca sumber sebelum mengubah confidence atau action.
-- `Medium` atau `Low` tidak berarti malicious secara pasti; confidence di sini adalah klasifikasi operasional untuk prioritas triage, bukan skor resmi vendor.
-- Jangan menghilangkan source ID ketika menyalin rule ke WAF/SIEM.
-# artex_agentic_attack_indicator_detection
+## Initial behavioral thresholds
+
+Thresholds are starting points from the cited reporting, not universal blocking values:
+
+- Microsoft reports investigating bursts of 100 or more distinct paths and 50 or more client 4xx responses in one minute from one IP. It also documents ARTEX User-Agent markers including `artex-enrich` and `norma`.
+- MyCERT describes multiple User-Agent families from one source within a minute as a signal to correlate with scan bursts and other evidence.
+- Baseline for shared NAT, CDNs, uptime monitors, crawlers, CI/CD, and approved penetration tests before taking enforcement action.
+
+## References
+
+- Microsoft Threat Intelligence, [What defenders need to know about ARTEX](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/)
+- FBI/IC3, [Threat Overview of ARTEX Autonomous Penetration Testing Framework](https://www.ic3.gov/CSA/2026/261113.pdf)
+- Proofpoint, [Emerging Threats ARTEX Network Signatures](https://www.proofpoint.com/us/blog/threat-insight/security-brief-emerging-threats-artex-signatures-available-community)
+- Emerging Threats, [Coverage for ARTEX and Agentic Offensive Frameworks](https://community.emergingthreats.net/t/coverage-for-artex-and-agentic-offensive-frameworks-aofs/3623)
+- OWASP, [Core Rule Set](https://coreruleset.org/)
+- BaaRai, [ARTEX repository](https://github.com/BaaRai/ARTEX) and [Scanner User-Agent documentation](https://github.com/BaaRai/ARTEX/blob/main/docs/scanner-user-agent.md)
+- AWS, [How to detect and defend against ARTEX AI agent activity](https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/)
+- Palo Alto Networks Unit 42, [ARTEX Agent Prompts and Attacks](https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt) (reported outcomes are agent claims; not all were independently verified)
+- Community project, [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
+
+For the complete source inventory and indicator provenance, see `data/sources.csv` and `docs/SOURCES.md`.
+
+
+
+
+
+

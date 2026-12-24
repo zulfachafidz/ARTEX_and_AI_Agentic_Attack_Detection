@@ -1,21 +1,31 @@
-﻿test_id,location,sample_value,rule_id,expected,notes
-TV-001,user-agent,artex-enrich/1.0,AOF-WAF-001,positive,ARTEX UA prefix
-TV-002,user-agent,norma/0.4,AOF-WAF-001,positive,ARTEX web-fetch UA
-TV-003,user-agent,Mozilla/5.0 (Artex),AOF-WAF-001,positive,ET ARTEX UA
-TV-004,user-agent,scopeweaver,AOF-WAF-002,positive,ARTEX fork UA
-TV-005,user-agent,HexStrike-HTTP-Framework/1.0,AOF-WAF-002,positive,HexStrike UA
-TV-006,user-agent,CyberStrikeAI-WebShell/1.0,AOF-WAF-002,positive,CyberStrikeAI webshell UA context
-TV-007,uri,/zzz-nonexistent-xyz123,AOF-WAF-004,positive,Known placeholder path
-TV-008,uri,/robots.txt,AOF-WAF-004,negative,Normal resource
-TV-009,body,SET GLOBAL general_log_file,AOF-WAF-006,positive,MySQL log-file marker only
-TV-010,body,information_schema,AOF-WAF-007,positive,SQL enumeration marker
-TV-011,body,{{ benign_test_marker }},AOF-WAF-008,positive,SSTI syntax marker; validate route context
-TV-012,body,<!DOCTYPE sample>,AOF-WAF-009,positive,XXE-related XML declaration marker
-TV-013,body,http://169.254.169.254/,AOF-WAF-010,positive,Cloud metadata URL marker
-TV-014,uri,/download?file=..%2f..%2fexample.txt,AOF-WAF-011,positive,Path traversal marker
-TV-015,uri,/.env,AOF-WAF-012,positive,Sensitive file discovery
-TV-016,body,https://example.interactsh.com/,AOF-WAF-013,positive,OAST reference; outbound callback needed for confirmation
-TV-017,body,hexstrikeXSSTest123,AOF-WAF-014,positive,HexStrike marker
-TV-018,user-agent,Mozilla/5.0 Chrome/120.0 Safari/537.36,AOF-WAF-001,negative,Ordinary browser UA
-TV-019,user-agent,curl/8.5.0,AOF-WAF-003,context_only,"Generic tool, do not block alone"
-TV-020,decoded.jwt.header.alg,none,AOF-WAF-015,positive,Requires decoded JWT validation
+"test_id","location","sample_value","rule_id","expected","notes"
+"TV-001","user-agent","artex-enrich/1.0","AOF-WAF-001","positive","ARTEX UA prefix"
+"TV-002","user-agent","norma/0.4","AOF-WAF-001","positive","ARTEX web-fetch UA"
+"TV-003","user-agent","Mozilla/5.0 (Artex)","AOF-WAF-001","positive","ET ARTEX UA"
+"TV-004","user-agent","scopeweaver","AOF-WAF-002","positive","ARTEX fork UA"
+"TV-005","user-agent","HexStrike-HTTP-Framework/1.0","AOF-WAF-002","positive","HexStrike UA"
+"TV-006","user-agent","CyberStrikeAI-WebShell/1.0","AOF-WAF-002","positive","CyberStrikeAI webshell UA context"
+"TV-007","uri","/zzz-nonexistent-xyz123","AOF-WAF-004","positive","Known placeholder path"
+"TV-008","uri","/robots.txt","AOF-WAF-004","negative","Normal resource"
+"TV-009","body","SET GLOBAL general_log_file","AOF-WAF-006","positive","MySQL log-file marker only"
+"TV-010","body","information_schema","AOF-WAF-007","positive","SQL enumeration marker"
+"TV-011","body","{{ benign_test_marker }}","AOF-WAF-008","positive","SSTI syntax marker; validate route context"
+"TV-012","body","<!DOCTYPE sample>","AOF-WAF-009","positive","XXE-related XML declaration marker"
+"TV-013","body","http://169.254.169.254/","AOF-WAF-010","positive","Cloud metadata URL marker"
+"TV-014","uri","/download?file=..%2f..%2fexample.txt","AOF-WAF-011","positive","Path traversal marker"
+"TV-015","uri","/.env","AOF-WAF-012","positive","Sensitive file discovery"
+"TV-016","body","https://example.interactsh.com/","AOF-WAF-013","positive","OAST reference; outbound callback needed for confirmation"
+"TV-017","body","hexstrikeXSSTest123","AOF-WAF-014","positive","HexStrike marker"
+"TV-018","user-agent","Mozilla/5.0 Chrome/120.0 Safari/537.36","AOF-WAF-001","negative","Ordinary browser UA"
+"TV-019","user-agent","curl/8.5.0","AOF-WAF-003","context_only","Generic tool, do not block alone"
+"TV-020","decoded.jwt.header.alg","none","AOF-WAF-015","positive","Requires decoded JWT validation"
+"TV-021","user-agent","ARTEX-Assessment/1.0 (engagement=LAB-001)","AOF-WAF-017","context_only","Optional self-declared ARTEX label; do not block alone."
+"TV-022","user-agent","Mozilla/5.0 Chrome/120.0 Safari/537.36","AOF-WAF-017","negative","Ordinary browser label should not match ARTEX assessment marker."
+"TV-023","request.header.isCliRequest","test","AOF-WAF-018","context_only","Only alert when scoped to a known One API family route; never block header alone."
+"TV-024","body","selhavingect","AOF-WAF-019","context_only","Reported keyword-splitting marker; not a verified working exploit."
+"TV-025","response.body","-----BEGIN PRIVATE KEY----- WAF_TEST_ONLY","AOF-WAF-020","positive","Synthetic marker only; do not put real secret material in fixtures or logs."
+"TV-026","uri","/assets/app.js.map","AOF-WAF-021","context_only","Public source maps may be legitimate; correlate with response and route policy."
+"TV-027","uri","/debug/config","AOF-WAF-021","context_only","Alert only unless route is confirmed sensitive or response exposes secrets."
+"TV-028","body","UNION SELECT 1","AOF-WAF-022","positive","Synthetic SQLi canary; only replay against a local WAF test fixture, never a production target."
+"TV-029","xml.body","<!ENTITY probe SYSTEM ""https://example.invalid/waf-canary"">","AOF-WAF-023","positive","Reserved invalid domain, fixture only; do not send to production or an application that resolves external entities."
+"TV-030","args","url=http://169.254.169.254/","AOF-WAF-024","positive","String fixture only; never submit this target to a live URL-fetch feature."

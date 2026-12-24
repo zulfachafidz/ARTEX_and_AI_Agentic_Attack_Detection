@@ -1,11 +1,18 @@
-﻿attack_or_signal,best_telemetry,what_to_detect,priority,limitation
-Recon / path enumeration,WAF/CDN/reverse proxy,"Request counts, distinct normalized paths, 4xx ratios, UA families",High,Needs aggregation or SIEM; no static regex alone
-Staged reconnaissance then exploit attempts,WAF + proxy + SIEM,"Correlate route enumeration followed by multiple attack families from one trusted client",High,Agentic-like behavior only; this does not prove AI use
-ARTEX User-Agent / fork marker,WAF / proxy,User-Agent prefix/substring,Medium-High,Easy to spoof; use as supporting signal
-"Request payload families (SQLi, SSTI, XXE, SSRF, traversal)",WAF + application validation,Canonicalized query/body/path; content-type aware parsing,High,Use OWASP CRS/native engine; regex examples supplemental
-File upload then retrieval,WAF + app logs + EDR/FIM,"Upload success, path, executable extension, follow-up GET, file creation",Critical when chained,WAF cannot confirm server-side file creation by itself
-MySQL log poisoning to JSP,WAF + database audit + EDR/FIM,"general_log_file, DB user privileges, file creation by mysqld",Critical when confirmed,Restrict DB privileges; host/file telemetry essential
-OAST callback / SSRF / XXE,DNS + egress proxy + WAF,"Outbound DNS/HTTP to Interactsh, Burp Collaborator, dnslog, webhook endpoint",Medium-High,WAF sees inbound URL only; confirm with outbound telemetry
-Console exposure for AOF tools,ASM / port scan / external attack surface,"Console ports, titles, TLS certificate, favicons",Medium,"Asset inventory signal, not necessarily inbound exploit"
-Credential abuse / API permission changes,IdP / cloud audit / SIEM,"Password spraying, app credential addition, role changes, bulk reads",High,Outside WAF scope; correlate by identity
-Webserver spawning shell / downloading tools,EDR / Sysmon / auditd,"Web process parent spawning shell, curl/wget/nc, script writes",Critical,Host-side detection required
+"attack_or_signal","best_telemetry","what_to_detect","priority","limitation"
+"Recon / path enumeration","WAF/CDN/reverse proxy","Request counts, distinct normalized paths, 4xx ratios, UA families","High","Needs aggregation or SIEM; no static regex alone"
+"Staged reconnaissance then exploit attempts","WAF + proxy + SIEM","Correlate route enumeration followed by multiple attack families from one trusted client","High","Agentic-like behavior only; this does not prove AI use"
+"ARTEX User-Agent / fork marker","WAF / proxy","User-Agent prefix/substring","Medium-High","Easy to spoof; use as supporting signal"
+"Request payload families (SQLi, SSTI, XXE, SSRF, traversal)","WAF + application validation","Canonicalized query/body/path; content-type aware parsing","High","Use OWASP CRS/native engine; regex examples supplemental"
+"File upload then retrieval","WAF + app logs + EDR/FIM","Upload success, path, executable extension, follow-up GET, file creation","Critical when chained","WAF cannot confirm server-side file creation by itself"
+"MySQL log poisoning to JSP","WAF + database audit + EDR/FIM","general_log_file, DB user privileges, file creation by mysqld","Critical when confirmed","Restrict DB privileges; host/file telemetry essential"
+"OAST callback / SSRF / XXE","DNS + egress proxy + WAF","Outbound DNS/HTTP to Interactsh, Burp Collaborator, dnslog, webhook endpoint","Medium-High","WAF sees inbound URL only; confirm with outbound telemetry"
+"Console exposure for AOF tools","ASM / port scan / external attack surface","Console ports, titles, TLS certificate, favicons","Medium","Asset inventory signal, not necessarily inbound exploit"
+"Credential abuse / API permission changes","IdP / cloud audit / SIEM","Password spraying, app credential addition, role changes, bulk reads","High","Outside WAF scope; correlate by identity"
+"Webserver spawning shell / downloading tools","EDR / Sysmon / auditd","Web process parent spawning shell, curl/wget/nc, script writes","Critical","Host-side detection required"
+"Optional ARTEX assessment label and One API auth-bypass header","WAF/API gateway + application auth logs","Assessment UA as context; isCliRequest only on relevant product routes; auth result","Medium","Self-declared UA and header are spoofable; never block alone"
+"Private key exposure in response","Reverse-proxy response DLP + application logs + secret scanning","PEM private-key armor or tightly scoped provider-key patterns","Critical","Response-body inspection differs by appliance; avoid recording secret values"
+"Distributed workers replaying same attack","WAF/CDN + TLS fingerprint + SIEM","Same host, normalized path and high-confidence payload fingerprint across multiple source IPs","High","Never block on source-IP diversity alone"
+"LLM gateway model listing and follow-on management probe","API gateway + identity + SIEM","Model enumeration followed by unauthenticated provider/config attempts or abnormal inference workload","High","Model listing and health checks are normal; require sequence/context"
+"Structural SQL injection","WAF/OWASP CRS + application validation + DB audit","UNION SELECT, file read/write, and time-delay SQL structures in untrusted inputs","High","Exclude documented SQL consoles/code examples and tune per route"
+"External XML entity declaration","WAF + XML parser/application logs","SYSTEM/PUBLIC entity declarations on XML/SOAP endpoints","Critical","Reject external entity resolution in parser; bare DTD markers alone remain alert-only"
+"Cloud metadata SSRF target","WAF/API gateway + DNS/egress + cloud audit","Parsed user-controlled URL-fetch/import/webhook target to link-local/cloud metadata","Critical","Route scope, URL parsing, DNS/redirect validation, and egress policy required"
