@@ -4,6 +4,7 @@ Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive
 
 **Version:** 1.7.0 
 **Curated:** 2026-12-24
+
 **Readiness:** Detection content and validation tooling are ready for review and controlled lab/staging use. Vendor policies are manual adaptation worksheets, not plug-in imports.
 
 **Deployment scope:** This package is for lab/staging evaluation; do not install it in production applications, WAFs, or firewalls. Appliance syntax and false-positive behavior depend on the exact product build and application routes.
