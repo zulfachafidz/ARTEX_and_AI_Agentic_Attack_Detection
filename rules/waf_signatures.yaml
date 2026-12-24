@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "artex_ioc_kit",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "created": "2026-12-24",
     "purpose": "Vendor-neutral signatures. Direct block/drop is reserved for high-confidence patterns; contextual indicators remain log/alert."
   },

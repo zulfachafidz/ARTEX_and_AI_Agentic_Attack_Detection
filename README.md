@@ -2,8 +2,7 @@
 
 Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive frameworks, and automated or agentic web scanning.
 
-**Version:** 1.6.0  
-**Curated:** 2026-12-24  
+**Version:** 1.7.0 · **Curated:** 2026-12-24
 **Status: NOT PRODUCTION-READY — LAB/STAGING ONLY.** Do not import or enforce these rules in production applications, WAFs, or firewalls. The vendor worksheets have not been validated on live appliances or against your application traffic. No production deployment is authorized or implied by the action labels below.
 
 **Network IOC policy:** IP addresses and domains in this kit are enrichment and hunting data only. Never add them to a permanent blocklist. If incident response requires a network control, it must be individually verified against current telemetry, explicitly approved, narrowly scoped, time-limited with an expiry, and reviewed for removal. Historical or stale indicators must not be blocked based on this catalog alone.
@@ -37,7 +36,13 @@ The kit combines public indicators, request patterns, and behavioral signals. In
 | `rules/vendor/` | F5, FortiWeb, and PAN-OS configuration worksheets and platform notes. |
 | `tests/waf_test_vectors.csv` | Synthetic matching fixtures; payload-like strings are for isolated WAF validation only and must not be sent to production targets. |
 | `docs/telemetry_coverage.csv` | Maps detections to WAF, SIEM, EDR/FIM, database, DNS, and egress telemetry. |
+| `docs/DEPLOYMENT_READINESS.md` | Lab/staging checklist, validation scope, and hard deployment limits. |
+| `tools/validate_package.py` | Offline structural, reference, IOC-policy, and checksum validator. |
 | `MANIFEST.sha256` | SHA-256 checksums for package files. |
+
+## Validate the package
+
+With Python 3.12 and PyYAML 6.0.2 installed, run `python tools/validate_package.py` from the repository root. This check catches broken checksums, CSV/JSON IOC drift, missing or duplicate IDs, invalid regex syntax, and unresolved rule references. **A pass does not mean the signatures work on a vendor appliance or are safe for production.** See `docs/DEPLOYMENT_READINESS.md` for the lab/staging checklist.
 
 ## IOC and payload data
 
@@ -66,6 +71,12 @@ Some high-confidence patterns are marked as block/drop candidates for isolated l
 7. Use external network indicators for enrichment/hunting. Never create permanent network blocks from this data. Any exceptional incident-response block needs current verification, explicit approval, a narrow scope, an expiry, and a removal review.
 
 `tests/waf_test_vectors.csv` can support regression checks. This package is not production-ready; appliance-specific signatures require vendor/version validation and application-specific false-positive review before anyone considers a separate production change process.
+
+## Package hardening in v1.7.0
+
+- Added an offline validator and GitHub Actions workflow for checksums, data parity, references, and network IOC policy.
+- Added an appliance-specific lab/staging checklist and made action-label limits explicit.
+- Updated network domain IOCs to enrichment/hunting only; permanent network blocks are prohibited.
 
 ## Detection expansion in v1.6.0
 

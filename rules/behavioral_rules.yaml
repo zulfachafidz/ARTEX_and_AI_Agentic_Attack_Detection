@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "artex_ioc_kit_behavioral_rules",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "created": "2026-12-24",
     "note": "Thresholds are starting points from public reporting and must be baselined per app/tenant."
   },

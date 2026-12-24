@@ -275,9 +275,9 @@
       "framework": "ARTEX-associated infrastructure / LLM reseller",
       "confidence": "Low",
       "direction": "outbound_from_internal",
-      "recommended_use": "Contextual enrichment only",
+      "recommended_use": "Enrichment/hunt only; never permanent block",
       "source_id": "SRC-006",
-      "caveat": "Reported alongside ARTEX host in one campaign; not an exclusive malicious domain."
+      "caveat": "Reported alongside ARTEX host in one campaign; not an exclusive malicious domain; never permanent block."
     },
     {
       "id": "ARTEX-PATH-001",
