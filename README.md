@@ -19,9 +19,9 @@ Curated threat-hunting and WAF/NGFW starter content for ARTEX, related offensive
 | Detection catalog | 30 vendor-neutral request signatures and 16 behavioral correlation rules for ARTEX fingerprints, exploit families, and automated scanning patterns. |
 | Test material | 98 non-destructive payload-family fixtures and 126 positive, negative, and context test vectors for isolated validation. |
 | Vendor starting points | F5 Advanced WAF, FortiWeb, and Palo Alto PAN-OS worksheets with mapped IDs, candidate actions, and platform notes. |
-| Integrity checks | `python tools/validate_package.py` checks checksums, data consistency, rule references, and IOC handling; GitHub Actions runs it on pushes and pull requests. |
+| Provenance and integrity | `MANIFEST.sha256` lists SHA-256 checksums for package files. |
 
-Use the content to build a repeatable lab evaluation and tune detections against your application. The validator checks package integrity; the appliance still needs its own syntax, behavior, and false-positive validation.
+Use the content to build a repeatable lab evaluation and tune detections against your application. Appliance syntax, behavior, and false positives still need validation on the exact product build and routes.
 
 ## What this kit detects
 
@@ -53,12 +53,7 @@ The kit combines public indicators, request patterns, and behavioral signals. In
 | `tests/waf_test_vectors.csv` | Synthetic matching fixtures; payload-like strings are for isolated WAF validation only and must not be sent to production targets. |
 | `docs/telemetry_coverage.csv` | Maps detections to WAF, SIEM, EDR/FIM, database, DNS, and egress telemetry. |
 | `docs/DEPLOYMENT_READINESS.md` | Lab/staging checklist, validation scope, and hard deployment limits. |
-| `tools/validate_package.py` | Offline structural, reference, IOC-policy, and checksum validator. |
 | `MANIFEST.sha256` | SHA-256 checksums for package files. |
-
-## Validate the package
-
-With Python 3.12 and PyYAML 6.0.2 installed, run `python tools/validate_package.py` from the repository root. This check catches broken checksums, CSV/JSON IOC drift, missing or duplicate IDs, invalid regex syntax, and unresolved rule references. **A pass does not mean the signatures work on a vendor appliance or are safe for production.** See `docs/DEPLOYMENT_READINESS.md` for the lab/staging checklist.
 
 ## IOC and payload data
 
@@ -90,7 +85,6 @@ Six high-confidence patterns have scoped block/drop candidates for isolated lab 
 
 ## Package hardening in v1.7.0
 
-- Added an offline validator and GitHub Actions workflow for checksums, data parity, references, and network IOC policy.
 - Added an appliance-specific lab/staging checklist and made action-label limits explicit.
 - Updated network domain IOCs to enrichment/hunting only; permanent network blocks are prohibited.
 

@@ -6,18 +6,9 @@ This repository is a detection-content package. **It is not approved for product
 
 The package does not establish that a request came from an AI agent. It detects known strings, attack-family indicators, and scanning behavior that can also come from authorized tools or ordinary application traffic.
 
-## Local package checks
+## Package integrity
 
-From the repository root, with Python 3.12 and PyYAML 6.0.2 available:
-
-```powershell
-python -m pip install PyYAML==6.0.2
-python tools/validate_package.py
-```
-
-The validator checks the SHA-256 manifest, CSV/JSON IOC parity, required identifiers, regex compilation, rule references, and the network IOC policy. Passing it confirms package structure and integrity only. It does not execute vendor signatures, measure false positives, or prove appliance compatibility.
-
-GitHub Actions runs the same structural validation on pushes and pull requests.
+`MANIFEST.sha256` lists SHA-256 checksums for package files. Matching checksums confirm file integrity only; they do not execute vendor signatures, measure false positives, or prove appliance compatibility.
 
 ## Lab/staging checklist
 
